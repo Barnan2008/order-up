@@ -8,7 +8,7 @@ A kitchen-inspired smart project management web application built for student cl
 
 ## Live Demo
 
-- **Deployment Link:** `https://your-deployment-url.example.com` *(placeholder — add Vercel / Netlify link after deployment)*
+- **Deployment Link:** `https://order-up-kappa.vercel.app`
 
 ---
 
