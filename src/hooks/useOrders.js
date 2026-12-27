@@ -1,0 +1,242 @@
+import { useCallback, useMemo } from 'react';
+import { arrayMove } from '@dnd-kit/sortable';
+import { INITIAL_CHEFS, INITIAL_ORDERS } from '../data/initialData';
+import { isDeadlineSoon, isOrderOverdue } from '../utils/dateUtils';
+import {
+  computeChefStats,
+  computeKitchenInsights,
+  computeOrderStats,
+  getKitchenStatus,
+} from '../utils/orderUtils';
+import useLocalStorage from './useLocalStorage';
+
+const STORAGE_KEYS = {
+  orders: 'order-up:orders:v1',
+  chefs: 'order-up:chefs:v1',
+  preferences: 'order-up:preferences:v1',
+};
+
+const VALID_STATUSES = new Set(['todo', 'in-progress', 'served']);
+const VALID_PRIORITIES = new Set(['HIGH', 'MEDIUM', 'LOW']);
+
+function isValidOrdersArray(value) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        typeof item.id === 'string' &&
+        typeof item.title === 'string' &&
+        typeof item.chefId === 'string' &&
+        VALID_STATUSES.has(item.status) &&
+        VALID_PRIORITIES.has(item.priority)
+    )
+  );
+}
+
+function isValidChefsArray(value) {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        typeof item.id === 'string' &&
+        typeof item.name === 'string'
+    )
+  );
+}
+
+function isValidPreferences(value) {
+  return value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function generateOrderId(existingOrders) {
+  let maxNum = 100;
+  existingOrders.forEach((order) => {
+    const match = /^ORD-(\d+)$/.exec(order.id);
+    if (match) {
+      const num = Number.parseInt(match[1], 10);
+      if (num > maxNum) maxNum = num;
+    }
+  });
+  return `ORD-${maxNum + 1}`;
+}
+
+export default function useOrders() {
+  const [orders, setOrders] = useLocalStorage(
+    STORAGE_KEYS.orders,
+    INITIAL_ORDERS,
+    { validate: isValidOrdersArray }
+  );
+
+  const [chefs, setChefs] = useLocalStorage(
+    STORAGE_KEYS.chefs,
+    INITIAL_CHEFS,
+    { validate: isValidChefsArray }
+  );
+
+  const [preferences, setPreferences] = useLocalStorage(
+    STORAGE_KEYS.preferences,
+    {
+      currentChefId: INITIAL_CHEFS[0].id,
+      sidebarCollapsed: false,
+    },
+    { validate: isValidPreferences }
+  );
+
+  const chefsById = useMemo(
+    () =>
+      chefs.reduce((acc, chef) => {
+        acc[chef.id] = chef;
+        return acc;
+      }, {}),
+    [chefs]
+  );
+
+  const currentChef = chefsById[preferences.currentChefId] || chefs[0];
+
+  const stats = useMemo(() => computeOrderStats(orders), [orders]);
+  const kitchenStatus = useMemo(() => getKitchenStatus(orders), [orders]);
+  const chefStats = useMemo(
+    () => computeChefStats(chefs, orders),
+    [chefs, orders]
+  );
+  const insights = useMemo(
+    () => computeKitchenInsights(orders, chefs),
+    [orders, chefs]
+  );
+
+  const alerts = useMemo(() => {
+    const urgent = [];
+    orders.forEach((order) => {
+      if (isOrderOverdue(order)) {
+        urgent.push({
+          id: `overdue-${order.id}`,
+          title: order.title,
+          label: 'Overdue ticket',
+          deadline: order.deadline,
+          type: 'danger',
+        });
+      } else if (order.priority === 'HIGH' && isDeadlineSoon(order, 24)) {
+        urgent.push({
+          id: `soon-${order.id}`,
+          title: order.title,
+          label: 'High priority due soon',
+          deadline: order.deadline,
+          type: 'warning',
+        });
+      }
+    });
+    return urgent;
+  }, [orders]);
+
+  const createOrder = useCallback(
+    (payload) => {
+      setOrders((prev) => [{ id: generateOrderId(prev), ...payload }, ...prev]);
+    },
+    [setOrders]
+  );
+
+  const updateOrder = useCallback(
+    (orderId, payload) => {
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? { ...order, ...payload } : order
+        )
+      );
+    },
+    [setOrders]
+  );
+
+  const deleteOrder = useCallback(
+    (orderId) => {
+      setOrders((prev) => prev.filter((order) => order.id !== orderId));
+    },
+    [setOrders]
+  );
+
+  const moveOrder = useCallback(
+    (draggedOrder, targetStatus, overOrderId = null) => {
+      if (!draggedOrder || !targetStatus) return false;
+      const changedStatus = draggedOrder.status !== targetStatus;
+
+      setOrders((prev) => {
+        const activeIndex = prev.findIndex((o) => o.id === draggedOrder.id);
+        if (activeIndex === -1) return prev;
+
+        if (!changedStatus && overOrderId) {
+          const overIndex = prev.findIndex((o) => o.id === overOrderId);
+          if (overIndex === -1 || activeIndex === overIndex) return prev;
+          return arrayMove(prev, activeIndex, overIndex);
+        }
+
+        const updatedOrder = { ...prev[activeIndex], status: targetStatus };
+        const withoutActive = prev.filter((o) => o.id !== draggedOrder.id);
+
+        if (overOrderId) {
+          const targetIndex = withoutActive.findIndex(
+            (o) => o.id === overOrderId
+          );
+          if (targetIndex !== -1) {
+            return [
+              ...withoutActive.slice(0, targetIndex),
+              updatedOrder,
+              ...withoutActive.slice(targetIndex),
+            ];
+          }
+        }
+
+        return [updatedOrder, ...withoutActive];
+      });
+
+      return changedStatus;
+    },
+    [setOrders]
+  );
+
+  const setCurrentChefId = useCallback(
+    (chefId) => {
+      setPreferences((prev) => ({ ...prev, currentChefId: chefId }));
+    },
+    [setPreferences]
+  );
+
+  const toggleSidebarCollapsed = useCallback(() => {
+    setPreferences((prev) => ({
+      ...prev,
+      sidebarCollapsed: !prev.sidebarCollapsed,
+    }));
+  }, [setPreferences]);
+
+  const resetDemoData = useCallback(() => {
+    setChefs(INITIAL_CHEFS);
+    setOrders(INITIAL_ORDERS);
+    setPreferences({
+      currentChefId: INITIAL_CHEFS[0].id,
+      sidebarCollapsed: false,
+    });
+  }, [setChefs, setOrders, setPreferences]);
+
+  return {
+    orders,
+    chefs,
+    chefsById,
+    currentChef,
+    preferences,
+    stats,
+    kitchenStatus,
+    chefStats,
+    insights,
+    alerts,
+    createOrder,
+    updateOrder,
+    deleteOrder,
+    moveOrder,
+    setCurrentChefId,
+    toggleSidebarCollapsed,
+    resetDemoData,
+  };
+}

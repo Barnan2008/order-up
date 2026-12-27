@@ -1,0 +1,190 @@
+import { isDeadlineSoon, isOrderOverdue } from './dateUtils';
+
+export function computeOrderStats(orders) {
+  const total = orders.length;
+  const todo = orders.filter((o) => o.status === 'todo').length;
+  const inProgress = orders.filter((o) => o.status === 'in-progress').length;
+  const served = orders.filter((o) => o.status === 'served').length;
+  const overdue = orders.filter(isOrderOverdue).length;
+  const completionRate = total > 0 ? Math.round((served / total) * 100) : 0;
+
+  return { total, todo, inProgress, served, overdue, completionRate };
+}
+
+export function getKitchenStatus(orders) {
+  const overdueCount = orders.filter(isOrderOverdue).length;
+  const dueSoonHigh = orders.filter(
+    (o) => o.priority === 'HIGH' && isDeadlineSoon(o, 24)
+  ).length;
+
+  if (overdueCount > 0) {
+    return {
+      tone: 'critical',
+      label: 'Critical Deadlines Approaching',
+      detail: `${overdueCount} overdue ${overdueCount === 1 ? 'order' : 'orders'}`,
+    };
+  }
+
+  if (dueSoonHigh > 0) {
+    return {
+      tone: 'attention',
+      label: 'Orders Need Attention',
+      detail: `${dueSoonHigh} high-priority due soon`,
+    };
+  }
+
+  return {
+    tone: 'smooth',
+    label: 'Kitchen Running Smoothly',
+    detail: 'All active tickets on track',
+  };
+}
+
+export function getWorkloadLevel(activeCount) {
+  if (activeCount >= 3) return 'Overloaded';
+  if (activeCount === 2) return 'Busy';
+  return 'Balanced';
+}
+
+export function computeChefStats(chefs, orders) {
+  return chefs.map((chef) => {
+    const assigned = orders.filter((o) => o.chefId === chef.id);
+    const todo = assigned.filter((o) => o.status === 'todo').length;
+    const inProgress = assigned.filter((o) => o.status === 'in-progress').length;
+    const served = assigned.filter((o) => o.status === 'served').length;
+    const active = todo + inProgress;
+    const workload = getWorkloadLevel(active);
+    const completionPct =
+      assigned.length > 0 ? Math.round((served / assigned.length) * 100) : 0;
+    const loadPct = Math.min(100, Math.round((active / 4) * 100));
+
+    return {
+      ...chef,
+      total: assigned.length,
+      todo,
+      inProgress,
+      served,
+      active,
+      workload,
+      completionPct,
+      loadPct,
+    };
+  });
+}
+
+export function computeKitchenInsights(orders, chefs) {
+  const insights = [];
+  const stats = computeOrderStats(orders);
+  const highPriorityWaiting = orders.filter(
+    (o) => o.priority === 'HIGH' && o.status === 'todo'
+  ).length;
+  const dueSoonCount = orders.filter((o) => isDeadlineSoon(o, 36)).length;
+  const chefStats = computeChefStats(chefs, orders);
+  const busiestChef = [...chefStats].sort((a, b) => b.active - a.active)[0];
+
+  if (stats.overdue > 0) {
+    insights.push({
+      id: 'overdue',
+      tone: 'danger',
+      text: `${stats.overdue} ${stats.overdue === 1 ? 'order is past deadline and needs' : 'orders are past deadline and need'} immediate attention.`,
+      subtext: 'Reassign or prioritize to clear the pass.',
+    });
+  } else {
+    insights.push({
+      id: 'no-overdue',
+      tone: 'success',
+      text: 'Zero overdue tickets on the board right now.',
+      subtext: 'The kitchen is keeping pace with deadlines.',
+    });
+  }
+
+  if (highPriorityWaiting > 0) {
+    insights.push({
+      id: 'high-waiting',
+      tone: 'warning',
+      text: `${highPriorityWaiting} high-priority ${highPriorityWaiting === 1 ? 'order is' : 'orders are'} still waiting.`,
+      subtext: 'Move urgent tickets to In Progress early.',
+    });
+  }
+
+  if (busiestChef && busiestChef.active > 0) {
+    insights.push({
+      id: 'busiest',
+      tone: 'orange',
+      text: `${busiestChef.name} has the highest active workload (${busiestChef.active} active).`,
+      subtext: `Current status: ${busiestChef.workload}.`,
+    });
+  }
+
+  insights.push({
+    id: 'completion',
+    tone: stats.completionRate >= 50 ? 'success' : 'warning',
+    text: `Your kitchen has served ${stats.completionRate}% of all orders.`,
+    subtext: `${stats.served} served out of ${stats.total} total tickets.`,
+  });
+
+  if (insights.length < 4 && dueSoonCount > 0) {
+    insights.push({
+      id: 'due-soon',
+      tone: 'warning',
+      text: `${dueSoonCount} ${dueSoonCount === 1 ? 'order is' : 'orders are'} approaching deadline within 36 hours.`,
+      subtext: 'Check the queue before closing shift.',
+    });
+  }
+
+  return insights.slice(0, 4);
+}
+
+export function matchesDeadlineFilter(order, deadlineFilter) {
+  if (!deadlineFilter || deadlineFilter === 'all') return true;
+  if (!order.deadline) return false;
+
+  const deadlineDate = new Date(order.deadline);
+  if (Number.isNaN(deadlineDate.getTime())) return false;
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
+
+  if (deadlineFilter === 'overdue') {
+    return isOrderOverdue(order);
+  }
+  if (deadlineFilter === 'today') {
+    return deadlineDate >= startOfToday && deadlineDate < endOfToday;
+  }
+  if (deadlineFilter === 'soon') {
+    return isDeadlineSoon(order, 48);
+  }
+  if (deadlineFilter === 'upcoming') {
+    return deadlineDate >= endOfToday && order.status !== 'served';
+  }
+
+  return true;
+}
+
+export function filterOrders(
+  orders,
+  { searchQuery = '', priority = 'all', chefId = 'all', deadline = 'all', status = 'all' },
+  chefsById = {}
+) {
+  const query = searchQuery.trim().toLowerCase();
+
+  return orders.filter((order) => {
+    if (priority !== 'all' && order.priority !== priority) return false;
+    if (chefId !== 'all' && order.chefId !== chefId) return false;
+    if (status !== 'all' && order.status !== status) return false;
+    if (!matchesDeadlineFilter(order, deadline)) return false;
+
+    if (query) {
+      const chefName = chefsById[order.chefId]?.name?.toLowerCase() || '';
+      const matchesText =
+        order.title.toLowerCase().includes(query) ||
+        order.description.toLowerCase().includes(query) ||
+        order.id.toLowerCase().includes(query) ||
+        chefName.includes(query);
+      if (!matchesText) return false;
+    }
+
+    return true;
+  });
+}
