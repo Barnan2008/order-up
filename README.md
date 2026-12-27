@@ -56,20 +56,28 @@ Typography: **Space Grotesk** (headings, ticket IDs, metrics) and **Inter** (UI 
 ## Screenshots
 
 ### Kitchen Dashboard & Order Board (Desktop)
-![ORDER UP Kitchen Dashboard and Order Board](./docs/dashboard-desktop.png)
+<p align="center">
+  <img src="./docs/dashboard-desktop.png" alt="ORDER UP Kitchen Dashboard and Order Board" width="680" />
+</p>
 
 ### Create / Edit Order Modal
-![Create New Order Modal with Validation](./docs/order-modal.png)
+<p align="center">
+  <img src="./docs/order-modal.png" alt="Create New Order Modal with Validation" width="640" />
+</p>
 
 ### Chef Performance & Workload
-![Chef Performance and Workload Analytics](./docs/chefs-view.png)
+<p align="center">
+  <img src="./docs/chefs-view.png" alt="Chef Performance and Workload Analytics" width="640" />
+</p>
 
 ### All Orders Ledger
-![All Orders Ledger Table View](./docs/all-orders.png)
+<p align="center">
+  <img src="./docs/all-orders.png" alt="All Orders Ledger Table View" width="640" />
+</p>
 
 ### Mobile Responsive View
 <p align="center">
-  <img src="./docs/mobile-view.png" alt="ORDER UP Mobile Responsive Layout" width="320" />
+  <img src="./docs/mobile-view.png" alt="ORDER UP Mobile Responsive Layout" width="240" />
 </p>
 
 ---
