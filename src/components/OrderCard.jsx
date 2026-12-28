@@ -8,6 +8,7 @@ import {
   CloudOff,
   CloudRain,
   GripVertical,
+  Loader2,
   Pencil,
   RefreshCw,
   Sun,
@@ -153,7 +154,14 @@ function OrderCard({
               ? 'clear'
               : ''
           }`}
-          role={hasRainWarning ? 'alert' : undefined}
+          role={
+            hasRainWarning || weather?.error
+              ? 'alert'
+              : weather?.loading
+              ? 'status'
+              : undefined
+          }
+          aria-live={weather?.loading ? 'polite' : undefined}
         >
           <span className="weather-ticket-strip-content">
             {isEventPast ? (
@@ -163,7 +171,7 @@ function OrderCard({
               </>
             ) : weather?.loading && !weather?.forecastByDate ? (
               <>
-                <CloudRain size={13} aria-hidden="true" />
+                <Loader2 size={13} className="spin" aria-hidden="true" />
                 <span>Checking rain for {eventLabel}&hellip;</span>
               </>
             ) : weather?.error ? (
