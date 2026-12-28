@@ -59,9 +59,14 @@ export default function SummaryCards({ stats, kitchenStatus, onCardClick }) {
     <section aria-label="Kitchen overview">
       <div className="hero-header" style={{ marginBottom: 20 }}>
         <div>
-          <h1 className="hero-greeting">{greeting}, Chef!</h1>
+          <h1 className="hero-greeting">
+            {greeting}, <span className="hero-greeting-accent">Chef!</span>
+          </h1>
           <p className="hero-subtitle">
-            Let&apos;s get today&apos;s orders served.
+            Let&apos;s get{' '}
+            <span className="hero-subtitle-highlight">
+              today&apos;s orders served.
+            </span>
           </p>
         </div>
 

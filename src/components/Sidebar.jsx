@@ -69,7 +69,9 @@ export default function Sidebar({
             </div>
             {(!collapsed || mobileOpen) && (
               <div className="brand-text">
-                <span className="brand-name">ORDER UP</span>
+                <span className="brand-name">
+                  ORDER <span className="brand-name-accent">UP</span>
+                </span>
                 <span className="brand-tagline">Your team. Your kitchen.</span>
               </div>
             )}

@@ -66,7 +66,12 @@ export default function Header({
             {VIEW_LABELS[activeView] || 'Kitchen Dashboard'}
           </span>
           <span className="topbar-date">
-            {greeting}, Chef {currentChef.name} &middot; {formattedDate}
+            {greeting},{' '}
+            <span className="topbar-chef-name">Chef {currentChef.name}</span>
+            <span className="topbar-sep" aria-hidden="true">
+              &bull;
+            </span>
+            <span className="tabular-nums">{formattedDate}</span>
           </span>
         </div>
       </div>
