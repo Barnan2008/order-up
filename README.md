@@ -8,7 +8,7 @@ A kitchen-inspired smart project management web application built for student cl
 
 ## Live Demo
 
-- **Deployment Link:** `https://order-up-omega-seven.vercel.app` *(update if your Vercel URL differs)*
+- **Deployment Link:** `https://order-up-kappa.vercel.app/`
 
 ---
 
@@ -51,7 +51,7 @@ Student clubs frequently run outdoor stalls, registration desks, and promo shoot
 | Styling | Custom CSS3 (design tokens, responsive Grid/Flexbox, dark theme) |
 | Icons | `lucide-react` |
 | Drag & Drop | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` |
-| Weather API | [Open-Meteo](https://open-meteo.com/en/docs) (public, no API key) |
+| Weather API | [Open-Meteo](https://open-meteo.com/en/docs) (public) |
 | Persistence | Browser `LocalStorage` API |
 | Linting | `oxlint` |
 
