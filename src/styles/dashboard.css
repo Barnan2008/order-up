@@ -120,42 +120,58 @@
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
+}
+
+.sidebar-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-group-divider {
+  height: 1px;
+  margin: 8px 10px 6px;
+  background: var(--border-subtle);
 }
 
 .sidebar-section-label {
   font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-weight: 700;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--text-muted);
-  padding: 0 12px 6px;
+  padding: 2px 12px 2px;
+  opacity: 0.8;
 }
 
 .nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   width: 100%;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  border-radius: 10px;
   color: var(--text-secondary);
+  font-size: 13.5px;
   font-weight: 500;
   text-align: left;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.nav-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+.nav-item:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.055);
   color: var(--text-primary);
+  transform: translateX(2px);
 }
 
 .nav-item.active {
-  background: linear-gradient(90deg, rgba(255, 122, 48, 0.16), rgba(255, 122, 48, 0.06));
+  background: linear-gradient(90deg, rgba(255, 122, 48, 0.17), rgba(255, 122, 48, 0.05));
   color: var(--accent-orange);
-  box-shadow: inset 0 1px 0 rgba(255, 122, 48, 0.18), inset 0 0 0 1px rgba(255, 122, 48, 0.14);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 122, 48, 0.2), inset 0 0 0 1px rgba(255, 122, 48, 0.18);
 }
 
 .nav-item.active::before {
@@ -165,7 +181,7 @@
   top: 50%;
   transform: translateY(-50%);
   width: 3px;
-  height: 22px;
+  height: 20px;
   border-radius: 0 4px 4px 0;
   background: var(--accent-orange);
 }
@@ -180,10 +196,17 @@
 .nav-item-badge {
   font-size: 11px;
   font-weight: 600;
+  min-width: 22px;
+  text-align: center;
   padding: 1px 7px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-primary);
+}
+
+.nav-item-badge.is-zero {
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-muted);
 }
 
 .nav-item.active .nav-item-badge {
@@ -198,7 +221,7 @@
 
 .sidebar-footer {
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -206,23 +229,65 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px;
+  padding: 12px 13px;
   border-radius: var(--radius-md);
-  background: linear-gradient(145deg, rgba(255, 122, 48, 0.08), rgba(255, 200, 87, 0.03));
-  border: 1px solid rgba(255, 122, 48, 0.16);
+  background: linear-gradient(145deg, rgba(255, 122, 48, 0.09), rgba(255, 200, 87, 0.03));
+  border: 1px solid rgba(255, 122, 48, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.kitchen-shift-card.has-overdue {
+  background: linear-gradient(145deg, rgba(248, 113, 113, 0.1), rgba(41, 41, 41, 0.4));
+  border-color: rgba(248, 113, 113, 0.28);
+}
+
+.kitchen-shift-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .kitchen-shift-title {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
+.shift-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.shift-live-pill.live {
+  background: var(--status-success-soft);
+  color: var(--status-success);
+}
+
+.shift-live-pill.critical {
+  background: var(--status-danger-soft);
+  color: var(--status-danger);
+}
+
+.shift-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .kitchen-shift-meta {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-secondary);
 }
 
