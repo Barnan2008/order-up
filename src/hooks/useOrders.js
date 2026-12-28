@@ -109,8 +109,8 @@ function isValidPreferences(value) {
   return value && typeof value === 'object' && !Array.isArray(value);
 }
 
-function generateOrderId(existingOrders) {
-  let maxNum = 100;
+function getNextOrderNumber(existingOrders, storedNext = 101) {
+  let maxNum = Math.max(100, Number.isInteger(storedNext) ? storedNext - 1 : 100);
   existingOrders.forEach((order) => {
     const match = /^ORD-(\d+)$/.exec(order.id);
     if (match) {
@@ -118,7 +118,7 @@ function generateOrderId(existingOrders) {
       if (num > maxNum) maxNum = num;
     }
   });
-  return `ORD-${maxNum + 1}`;
+  return maxNum + 1;
 }
 
 export default function useOrders() {
@@ -139,6 +139,7 @@ export default function useOrders() {
     {
       currentChefId: INITIAL_CHEFS[0].id,
       sidebarCollapsed: false,
+      nextOrderNumber: getNextOrderNumber(INITIAL_ORDERS),
     },
     { validate: isValidPreferences }
   );
@@ -213,9 +214,18 @@ export default function useOrders() {
 
   const createOrder = useCallback(
     (payload) => {
-      setOrders((prev) => [{ id: generateOrderId(prev), ...payload }, ...prev]);
+      const nextNum = getNextOrderNumber(orders, preferences.nextOrderNumber);
+      const newOrder = { id: `ORD-${nextNum}`, ...payload };
+      setOrders((prev) => [newOrder, ...prev]);
+      setPreferences((prev) => ({
+        ...prev,
+        nextOrderNumber: Math.max(
+          nextNum + 1,
+          Number.isInteger(prev.nextOrderNumber) ? prev.nextOrderNumber : 101
+        ),
+      }));
     },
-    [setOrders]
+    [orders, preferences.nextOrderNumber, setOrders, setPreferences]
   );
 
   const updateOrder = useCallback(
@@ -295,6 +305,7 @@ export default function useOrders() {
     setPreferences({
       currentChefId: INITIAL_CHEFS[0].id,
       sidebarCollapsed: false,
+      nextOrderNumber: getNextOrderNumber(INITIAL_ORDERS),
     });
   }, [setChefs, setOrders, setPreferences]);
 

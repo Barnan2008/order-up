@@ -164,7 +164,7 @@ export default function Header({
           </span>
           <div className="profile-text">
             <div className="profile-name">{currentChef.name}</div>
-            <div className="profile-role">Head Chef</div>
+            <div className="profile-role">{currentChef.role}</div>
           </div>
         </div>
       </div>

@@ -80,7 +80,12 @@ export function computeKitchenInsights(orders, chefs, nowMs = Date.now()) {
   ).length;
   const dueSoonCount = orders.filter((o) => isDeadlineSoon(o, 36, nowMs)).length;
   const chefStats = computeChefStats(chefs, orders);
-  const busiestChef = [...chefStats].sort((a, b) => b.active - a.active)[0];
+  const maxActive = chefStats.reduce(
+    (max, chef) => Math.max(max, chef.active),
+    0
+  );
+  const busiestChefs =
+    maxActive > 0 ? chefStats.filter((chef) => chef.active === maxActive) : [];
 
   if (stats.overdue > 0) {
     insights.push({
@@ -107,12 +112,25 @@ export function computeKitchenInsights(orders, chefs, nowMs = Date.now()) {
     });
   }
 
-  if (busiestChef && busiestChef.active > 0) {
+  if (busiestChefs.length === 1) {
+    const busiest = busiestChefs[0];
     insights.push({
       id: 'busiest',
       tone: 'orange',
-      text: `${busiestChef.name} has the highest active workload (${busiestChef.active} active).`,
-      subtext: `Current status: ${busiestChef.workload}.`,
+      text: `${busiest.name} has the highest active workload (${busiest.active} active).`,
+      subtext: `Current status: ${busiest.workload}.`,
+    });
+  } else if (busiestChefs.length > 1) {
+    const names = busiestChefs.map((c) => c.name);
+    const joinedNames =
+      names.length === 2
+        ? `${names[0]} and ${names[1]}`
+        : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    insights.push({
+      id: 'busiest',
+      tone: 'orange',
+      text: `${joinedNames} are tied for highest workload (${maxActive} active each).`,
+      subtext: `Current status: ${busiestChefs[0].workload}.`,
     });
   }
 

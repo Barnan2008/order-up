@@ -30,10 +30,10 @@
   --status-info: #60a5fa;
   --status-info-soft: rgba(96, 165, 250, 0.14);
 
-  /* Text */
+  /* Text (WCAG AA compliant contrast on #151515 / #202020 / #292929) */
   --text-primary: #f5f2ee;
-  --text-secondary: #a8a39b;
-  --text-muted: #7a756d;
+  --text-secondary: #c2bdb5;
+  --text-muted: #a39d94;
   --text-inverse: #151515;
 
   /* Typography */
