@@ -267,6 +267,28 @@ export default function useOrders() {
     [orders, preferences.nextOrderNumber, setOrders, setPreferences]
   );
 
+  const createOrdersBatch = useCallback(
+    (payloads) => {
+      if (!Array.isArray(payloads) || payloads.length === 0) return 0;
+      let nextNum = getNextOrderNumber(orders, preferences.nextOrderNumber);
+      const created = payloads.map((payload) => {
+        const order = { id: `ORD-${nextNum}`, ...payload };
+        nextNum += 1;
+        return order;
+      });
+      setOrders((prev) => [...created, ...prev]);
+      setPreferences((prev) => ({
+        ...prev,
+        nextOrderNumber: Math.max(
+          nextNum,
+          Number.isInteger(prev.nextOrderNumber) ? prev.nextOrderNumber : 101
+        ),
+      }));
+      return created.length;
+    },
+    [orders, preferences.nextOrderNumber, setOrders, setPreferences]
+  );
+
   const updateOrder = useCallback(
     (orderId, payload) => {
       setOrders((prev) =>
@@ -458,6 +480,7 @@ export default function useOrders() {
     insights,
     alerts,
     createOrder,
+    createOrdersBatch,
     updateOrder,
     deleteOrder,
     moveOrder,

@@ -13,6 +13,7 @@ export default function CustomSelect({
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const wrapRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
 
   const selectedIndex = Math.max(
     0,
@@ -22,6 +23,11 @@ export default function CustomSelect({
 
   useEffect(() => {
     if (!open) return undefined;
+
+    // Auto-scroll open dropdown into view if clipped inside a scrollable container
+    const rafId = window.requestAnimationFrame(() => {
+      menuRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
 
     const handleOutside = (event) => {
       if (wrapRef.current && !wrapRef.current.contains(event.target)) {
@@ -58,6 +64,7 @@ export default function CustomSelect({
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.cancelAnimationFrame(rafId);
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
@@ -95,6 +102,7 @@ export default function CustomSelect({
 
       {open && (
         <ul
+          ref={menuRef}
           className={`custom-select-menu ${align === 'right' ? 'align-right' : ''}`}
           role="listbox"
           aria-label={ariaLabel}

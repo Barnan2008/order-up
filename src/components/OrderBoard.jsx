@@ -11,7 +11,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { ChefHat, Plus, RotateCcw, SearchX } from 'lucide-react';
+import { ChefHat, MessageSquarePlus, Plus, RotateCcw, SearchX } from 'lucide-react';
 import { ORDER_COLUMNS } from '../data/initialData';
 import OrderCard from './OrderCard';
 import OrderColumn from './OrderColumn';
@@ -27,6 +27,7 @@ export default function OrderBoard({
   weather = null,
   onAddOrder,
   onAddChef,
+  onOpenChatImport,
   onLoadSampleData,
   onEditOrder,
   onDeleteOrder,
@@ -122,19 +123,33 @@ export default function OrderBoard({
           </span>
         </div>
 
-        <div className="priority-legend" aria-label="Priority legend">
-          <span className="legend-item">
-            <span className="legend-dot high" aria-hidden="true" />
-            High
-          </span>
-          <span className="legend-item">
-            <span className="legend-dot medium" aria-hidden="true" />
-            Medium
-          </span>
-          <span className="legend-item">
-            <span className="legend-dot low" aria-hidden="true" />
-            Low
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <div className="priority-legend" aria-label="Priority legend">
+            <span className="legend-item">
+              <span className="legend-dot high" aria-hidden="true" />
+              High
+            </span>
+            <span className="legend-item">
+              <span className="legend-dot medium" aria-hidden="true" />
+              Medium
+            </span>
+            <span className="legend-item">
+              <span className="legend-dot low" aria-hidden="true" />
+              Low
+            </span>
+          </div>
+
+          {onOpenChatImport && (
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ height: 34, padding: '0 12px', fontSize: 12 }}
+              onClick={onOpenChatImport}
+            >
+              <MessageSquarePlus size={14} aria-hidden="true" />
+              <span>From Chat</span>
+            </button>
+          )}
         </div>
       </div>
 
