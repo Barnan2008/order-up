@@ -258,3 +258,50 @@
     padding: 13px 12px 12px 14px;
   }
 }
+
+/* ==========================================
+   TOUCH SCREEN TARGET SIZES (~44px)
+   Applies only on coarse-pointer (touch) devices
+   ========================================== */
+
+@media (pointer: coarse) {
+  .mobile-menu-btn,
+  .icon-btn,
+  .topbar .btn-primary,
+  .column-add-btn,
+  .card-icon-btn,
+  .drag-handle,
+  .search-clear-btn,
+  .toast-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .move-btn,
+  .empty-column-cta,
+  .weather-retry-btn,
+  .filter-select,
+  .btn-secondary,
+  .btn-danger,
+  .nav-item {
+    min-height: 44px;
+  }
+
+  .move-btn {
+    padding: 0 12px;
+  }
+
+  .outdoor-checkbox-label {
+    min-height: 44px;
+  }
+
+  .outdoor-checkbox {
+    width: 20px;
+    height: 20px;
+  }
+
+  .search-input {
+    height: 44px;
+    padding-right: 48px;
+  }
+}
