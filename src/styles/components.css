@@ -1492,11 +1492,44 @@
 }
 
 .outdoor-checkbox {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent-orange);
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--bg-input);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   cursor: pointer;
   flex-shrink: 0;
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.outdoor-checkbox:hover {
+  border-color: rgba(255, 122, 48, 0.7);
+}
+
+.outdoor-checkbox:checked {
+  background: var(--accent-orange);
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 3px var(--accent-orange-soft);
+}
+
+.outdoor-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.outdoor-checkbox:focus-visible {
+  outline: 2px solid var(--accent-orange);
+  outline-offset: 2px;
 }
 
 .outdoor-helper-text {
