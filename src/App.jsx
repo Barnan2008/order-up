@@ -297,47 +297,52 @@ export default function App() {
 
         <main className="main-content">
           {activeView === 'dashboard' && (
-            <div
-              className="animate-in"
-              style={{ display: 'flex', flexDirection: 'column', gap: 24 }}
-            >
-              <SummaryCards
-                stats={stats}
-                kitchenStatus={kitchenStatus}
-                onCardClick={handleStatClick}
-              />
+            <div className="animate-in dashboard-flow">
+              <div className="dashboard-summary">
+                <SummaryCards
+                  stats={stats}
+                  kitchenStatus={kitchenStatus}
+                  onCardClick={handleStatClick}
+                />
+              </div>
 
-              <KitchenInsights insights={insights} />
+              <div className="dashboard-insights">
+                <KitchenInsights insights={insights} />
+              </div>
 
-              <FilterBar
-                filters={filters}
-                chefs={chefs}
-                searchQuery={searchQuery}
-                totalCount={orders.length}
-                filteredCount={visibleBoardOrders.length}
-                onChangeFilter={updateFilter}
-                onClearAll={clearAllFilters}
-              />
+              <div className="dashboard-filters">
+                <FilterBar
+                  filters={filters}
+                  chefs={chefs}
+                  searchQuery={searchQuery}
+                  totalCount={orders.length}
+                  filteredCount={visibleBoardOrders.length}
+                  onChangeFilter={updateFilter}
+                  onClearAll={clearAllFilters}
+                />
+              </div>
 
-              <OrderBoard
-                orders={visibleBoardOrders}
-                chefsById={chefsById}
-                now={now}
-                weather={weather}
-                activeChefFilterName={activeChefFilterName}
-                onClearChefFilter={() => updateFilter('chefId', 'all')}
-                hasActiveFilters={hasActiveFilters}
-                onClearAllFilters={clearAllFilters}
-                onAddOrder={(status) =>
-                  openCreateModal(
-                    status,
-                    filters.chefId !== 'all' ? filters.chefId : currentChef.id
-                  )
-                }
-                onEditOrder={openEditModal}
-                onDeleteOrder={setOrderToDelete}
-                onMoveStatus={handleMoveStatus}
-              />
+              <div className="dashboard-board">
+                <OrderBoard
+                  orders={visibleBoardOrders}
+                  chefsById={chefsById}
+                  now={now}
+                  weather={weather}
+                  activeChefFilterName={activeChefFilterName}
+                  onClearChefFilter={() => updateFilter('chefId', 'all')}
+                  hasActiveFilters={hasActiveFilters}
+                  onClearAllFilters={clearAllFilters}
+                  onAddOrder={(status) =>
+                    openCreateModal(
+                      status,
+                      filters.chefId !== 'all' ? filters.chefId : currentChef.id
+                    )
+                  }
+                  onEditOrder={openEditModal}
+                  onDeleteOrder={setOrderToDelete}
+                  onMoveStatus={handleMoveStatus}
+                />
+              </div>
             </div>
           )}
 

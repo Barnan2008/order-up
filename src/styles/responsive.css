@@ -106,8 +106,71 @@
   }
 
   .main-content {
-    padding: 18px 16px 32px;
-    gap: 20px;
+    padding: 16px 14px 32px;
+    gap: 16px;
+  }
+
+  /* On mobile: compact stats → filters → order board → insights */
+  .dashboard-flow {
+    gap: 16px;
+  }
+
+  .dashboard-summary {
+    order: 1;
+  }
+
+  .dashboard-filters {
+    order: 2;
+  }
+
+  .dashboard-board {
+    order: 3;
+  }
+
+  .dashboard-insights {
+    order: 4;
+  }
+
+  .hero-header {
+    margin-bottom: 12px !important;
+    gap: 8px;
+  }
+
+  .hero-subtitle {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-card {
+    padding: 10px 10px 9px;
+    gap: 6px;
+    border-radius: var(--radius-md);
+  }
+
+  .stat-icon-wrap {
+    display: none;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .stat-trend,
+  .stat-progress-track {
+    display: none;
   }
 
   .insights-list {
@@ -128,16 +191,19 @@
 @media (max-width: 480px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
   }
 
   .stat-card {
-    padding: 14px;
-    gap: 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    gap: 8px;
   }
 
   .stat-value {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .topbar .btn-primary .btn-label {

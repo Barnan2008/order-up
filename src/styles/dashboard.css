@@ -517,6 +517,13 @@
   flex-wrap: wrap;
 }
 
+/* Dashboard Flow (reordered cleanly on mobile) */
+.dashboard-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 /* Stats Grid */
 .stats-grid {
   display: grid;
