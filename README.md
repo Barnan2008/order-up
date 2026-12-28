@@ -8,7 +8,7 @@ A kitchen-inspired smart project management web application built for student cl
 
 ## Live Demo
 
-- **Deployment Link:** `https://order-up-kappa.vercel.app/`
+- **Deployment Link:** `https://order-up-omega-seven.vercel.app` *(update if your Vercel URL differs)*
 
 ---
 
@@ -19,27 +19,29 @@ College clubs and student organising teams often coordinate dozens of overlappin
 **ORDER UP** turns that workflow into a high-contrast **digital kitchen pass**:
 - Tasks are **Order Tickets** with priority stripes, deadlines, and assigned **Chefs**.
 - Work flows through three clear stations: **To Do → In Progress → Served**.
-- Dynamic KPIs, live overdue alerts, workload bars, and rule-based **Kitchen Intelligence** keep the entire team aligned at a glance.
+- Dynamic KPIs, live overdue alerts, workload bars, rule-based **Kitchen Intelligence**, and **Turn Chat Into Orders** keep the entire team aligned at a glance.
 
 ### Problem the Weather Feature Solves
-Student clubs frequently run outdoor stalls, registration desks, and promo shoots. Checking weather separately for each event date is easy to forget until the last minute. **ORDER UP** lets any active order be marked as an **Outdoor event** with its own **Event Date** (separate from the task deadline), fetches the live 16-day **Open-Meteo** forecast for **VIT Vellore (`12.9692, 79.1559`)**, and flags a **rain warning at 50% probability or higher** directly on the ticket so organisers can arrange an indoor backup early. If the API is unreachable or a date is beyond the forecast range, the ticket shows a clear fallback state and the rest of the board continues working normally.
+Student clubs frequently run outdoor stalls, registration desks, and promo shoots. Checking weather separately for each event date is easy to forget until the last minute. **ORDER UP** lets any active order be marked as an **Outdoor event** with its own **Event Date** (separate from the task deadline), fetches the live 16-day **Open-Meteo** forecast for **VIT Vellore (`12.9692, 79.1559`)**, and flags a **rain warning at 50% probability or higher** directly on the ticket so organisers can arrange an indoor backup early. Past dates show *"event date has passed"*, dates beyond the 16-day forecast show *"forecast not available yet"*, and if the API is unreachable the board continues working normally.
 
 ---
 
 ## Key Features
 
+- **Clean Start & Sample Data Controls:** New users start with **0 orders and 0 chefs**—invalid saved data never restores sample data automatically. Use **Load Sample Data** (on the empty board or in **Settings**) to explore with deadlines calculated relative to loading time, or **Clear All Data** in **Settings** (both ask for confirmation when replacing/removing existing data). Existing users' valid saved data is never wiped.
 - **Kitchen Dashboard & Live KPIs:** Time-aware greeting, dynamic kitchen status pill (*Kitchen Running Smoothly*, *Orders Need Attention*, *Critical Deadlines Approaching*), and four live stat cards (**Total Orders**, **Pending Orders**, **In Progress**, **Served Orders**).
 - **Live 1-Minute Updates:** Overdue states, due-soon indicators, KPI counts, kitchen status, alerts, and memoised order cards refresh automatically every minute (and immediately when returning to the tab).
-- **Outdoor Event Rain Warning (`Open-Meteo`):** Optional per-order toggle with a separate event date, VIT Vellore forecast (no API key required), warning at ≥ 50% rain probability, loading state, error state with **Retry**, and *"forecast not available yet"* for dates beyond the 16-day range.
+- **Outdoor Event Rain Warning (`Open-Meteo`):** Optional per-order toggle with a separate event date, VIT Vellore forecast (no API key required), warning at ≥ 50% rain probability, loading state, error state with **Retry**, past-date notice (*"event date has passed"*), and *"forecast not available yet"* for out-of-range dates.
+- **Turn Chat Into Orders (Rule-Based):** Paste WhatsApp or Discord messages (with a **Try an example** button using your real chef names) to extract editable order suggestions with checkboxes—**no AI API**. Handles timestamps, strips sender names, ignores greetings/small talk, resolves `today`/`tonight`/`tomorrow`/`kal tak`/`aaj tak`/weekdays from the message timestamp (defaulting to `11:59 PM`), assigns only explicitly named chefs (never the sender), leaves priority blank for manual selection, flags likely duplicates, and blocks adding invalid or past-deadline suggestions with inline errors.
 - **Drag-and-Drop Order Board (`dnd-kit`):** Smooth desktop dragging (`MouseSensor`, 6px threshold), true mobile hold-to-drag (`TouchSensor`, 200ms delay so scrolling stays smooth), keyboard accessibility (`KeyboardSensor`), column drop highlights, and a viewport-safe `DragOverlay` portal.
 - **Accessible Status Controls:** Quick **Back / Start / Serve** buttons on every ticket so moving orders never relies solely on drag-and-drop.
-- **Full Order CRUD & Inline Validation:** Create/edit modal with real-time validation (rejects empty/whitespace titles, missing chefs, invalid dates, past deadlines on new orders, and missing event dates for outdoor events), monotonic non-reusing order IDs, duplicate-submission guards, and delete confirmation dialogs.
-- **Chef Management (Add & Edit):** Add new team members or edit existing chefs' names and roles in a shared modal form (duplicate-name check, auto-generated initials & avatar colours). Editing keeps the same chef ID so all assigned orders remain linked across cards, table, filters, form, insights, header, and search.
-- **Focus-Trapped Modals:** `useFocusTrap` keeps `Tab` / `Shift+Tab` inside open modals and returns focus to the button that opened them on close.
-- **Chef Performance & Workload Analytics:** Dynamic per-chef breakdown (*Total*, *To Do*, *Active*, *Served*), progress bars, workload indicators (*Balanced*, *Busy*, *Overloaded*), tie-aware busiest-chef insights, and one-click filtering by chef.
-- **Real-Time Search & Custom Dark Filters:** Search across order title, description, ticket ID, and chef name. Filter with custom accessible dark dropdowns (**Priority**, **Chef**, **Deadline**, **Status**), active orange styling, live result counter, and empty search state.
-- **Resilient LocalStorage Persistence:** Saves orders, chefs, and preferences (including monotonic `nextOrderNumber`) automatically—including sample data on first load so deadlines do not reset on refresh—with cross-tab `storage` sync and item-level sanitization so malformed saved entries cannot crash the app.
-- **Mobile-First Responsive Design:** On mobile, shows compact stats and the **Order Board before Kitchen Intelligence**, with `~44px` touch targets on coarse-pointer devices and zero horizontal page overflow (`1440px` to `375px`).
+- **Full Order CRUD & Inline Validation:** Create/edit modal with real-time validation, monotonic non-reusing order IDs, duplicate-submission guards, and delete confirmation dialogs.
+- **Chef Management (Add, Edit & Delete with Reassignment):** Add new chefs, edit names/roles while keeping their ID and assigned orders linked, and safely delete chefs. Deleting a chef with orders (including served orders) requires reassigning them to another chef; deleting the only chef with orders is blocked with a clear explanation. Active chef and board filters update automatically.
+- **Chef Performance Cards:** Equal-height cards with subtle workload top accent hairlines (*Balanced*, *Busy*, *Overloaded*), clean single-line roles, live counts, progress bars, tie-aware busiest-chef insights, and one-click chef filtering.
+- **Focus-Trapped Modals:** `useFocusTrap` keeps `Tab` / `Shift+Tab` inside open modals and returns focus to the opening button on close.
+- **Real-Time Search & Custom Dark Filters:** Search across order title, description, ticket ID, and chef name. Filter with accessible custom dark dropdowns (`CustomSelect` with auto-scroll inside modals) across **Priority**, **Chef**, **Deadline**, and **Status**.
+- **Resilient LocalStorage Persistence:** Saves orders, chefs, and preferences automatically with cross-tab `storage` sync and item-level sanitization so malformed entries cannot crash the app.
+- **Mobile-First Responsive Design:** On mobile, shows compact stats and the **Order Board before Kitchen Intelligence**, wraps the topbar greeting/date cleanly so nothing clips, provides `~44px` touch targets on coarse-pointer devices, and avoids horizontal page overflow (`1440px` to `375px`).
 
 ---
 
@@ -51,7 +53,7 @@ Student clubs frequently run outdoor stalls, registration desks, and promo shoot
 | Styling | Custom CSS3 (design tokens, responsive Grid/Flexbox, dark theme) |
 | Icons | `lucide-react` |
 | Drag & Drop | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` |
-| Weather API | [Open-Meteo](https://open-meteo.com/en/docs) (public) |
+| Weather API | [Open-Meteo](https://open-meteo.com/en/docs) (public, no API key) |
 | Persistence | Browser `LocalStorage` API |
 | Linting | `oxlint` |
 
@@ -93,40 +95,43 @@ Typography: **Space Grotesk** (headings, ticket IDs, metrics) and **Inter** (UI 
 ```text
 src/
 ├── components/
-│   ├── AllOrdersView.jsx   # Tabular ledger view of all orders
-│   ├── ChefForm.jsx        # Add & edit chef modal with validation and focus trap
-│   ├── ChefSummary.jsx     # Dynamic chef workload cards, Add/Edit controls & progress bars
-│   ├── ConfirmModal.jsx    # Delete / reset confirmation dialog with focus trap
-│   ├── CustomSelect.jsx    # Accessible dark-theme dropdown select
-│   ├── FilterBar.jsx       # Multi-criteria priority, chef, deadline & status filters
-│   ├── Header.jsx          # Topbar with greeting, search, alerts popover & Add Order CTA
-│   ├── KitchenInsights.jsx # Rule-based live insights panel (tie-aware)
-│   ├── OrderBoard.jsx      # dnd-kit DndContext, Mouse/Touch/Keyboard sensors & DragOverlay portal
-│   ├── OrderCard.jsx       # Kitchen-ticket card with rain strip, drag handle & quick controls
-│   ├── OrderColumn.jsx     # Droppable/sortable status column + station empty state
-│   ├── OrderForm.jsx       # Create & edit order modal with outdoor toggle & focus trap
-│   ├── SettingsView.jsx    # Active chef selector (CustomSelect) & LocalStorage controls
-│   ├── Sidebar.jsx         # Collapsible desktop sidebar + mobile drawer
-│   ├── SummaryCards.jsx    # Dynamic KPI cards & kitchen status indicator
-│   └── Toast.jsx           # Lightweight toast notification stack
+│   ├── AllOrdersView.jsx       # Tabular ledger view of all orders
+│   ├── ChatToOrdersModal.jsx   # Rule-based WhatsApp/Discord chat parser modal
+│   ├── ChefForm.jsx            # Add & edit chef modal with validation and focus trap
+│   ├── ChefSummary.jsx         # Equal-height chef workload cards, Add/Edit/Delete controls
+│   ├── ConfirmModal.jsx        # Delete / load-sample / clear-all confirmation dialog
+│   ├── CustomSelect.jsx        # Accessible dark-theme dropdown select with auto-scroll
+│   ├── DeleteChefModal.jsx     # Chef deletion dialog with order reassignment & safety guard
+│   ├── FilterBar.jsx           # Multi-criteria priority, chef, deadline & status filters
+│   ├── Header.jsx              # Topbar with greeting, search, alerts popover & Add Order CTA
+│   ├── KitchenInsights.jsx     # Rule-based live insights panel (tie-aware)
+│   ├── OrderBoard.jsx          # dnd-kit DndContext, sensors, DragOverlay portal & clean start
+│   ├── OrderCard.jsx           # Kitchen-ticket card with rain strip, drag handle & quick controls
+│   ├── OrderColumn.jsx         # Droppable/sortable status column + station empty state
+│   ├── OrderForm.jsx           # Create & edit order modal with outdoor toggle & focus trap
+│   ├── SettingsView.jsx        # Active chef selector, Load Sample Data & Clear All Data
+│   ├── Sidebar.jsx             # Collapsible desktop sidebar + mobile drawer
+│   ├── SummaryCards.jsx        # Dynamic KPI cards & kitchen status indicator
+│   └── Toast.jsx               # Lightweight toast notification stack
 ├── data/
-│   └── initialData.js      # Seed chefs, sample orders & column definitions
+│   └── initialData.js          # Sample chefs, createSampleOrders() & column definitions
 ├── hooks/
-│   ├── useFocusTrap.js     # Keyboard focus trap & return-focus hook for modals
-│   ├── useLocalStorage.js  # Safe JSON persistence, first-load save, sanitize & cross-tab sync
-│   ├── useOrders.js        # Centralised order/chef CRUD, monotonic IDs & 1-minute live clock
-│   └── useWeather.js       # Open-Meteo fetch lifecycle, StrictMode-safe abort & retry
+│   ├── useFocusTrap.js         # Keyboard focus trap & return-focus hook for modals
+│   ├── useLocalStorage.js      # Safe JSON persistence, sanitize & cross-tab sync
+│   ├── useOrders.js            # Centralised CRUD, chef delete/reassign, monotonic IDs & clock
+│   └── useWeather.js           # Open-Meteo fetch lifecycle, StrictMode-safe abort & retry
 ├── services/
-│   └── weatherService.js   # Open-Meteo API client for VIT Vellore (12.9692, 79.1559)
+│   └── weatherService.js       # Open-Meteo API client for VIT Vellore (12.9692, 79.1559)
 ├── styles/
-│   ├── global.css          # Colour palette, typography & WCAG-friendly contrast tokens
-│   ├── dashboard.css       # App shell, sidebar, topbar & grid layouts
-│   ├── components.css      # Ticket cards, modals, custom selects, filters, checkbox & toasts
-│   └── responsive.css      # Breakpoints (1440px → 375px), mobile reordering & 44px touch targets
+│   ├── global.css              # Colour palette, typography & WCAG-friendly contrast tokens
+│   ├── dashboard.css           # App shell, sidebar, topbar & grid layouts
+│   ├── components.css          # Ticket cards, modals, custom selects, filters, checkbox & toasts
+│   └── responsive.css          # Breakpoints (1440px → 375px), mobile reordering & 44px touch targets
 ├── utils/
-│   ├── dateUtils.js        # Greeting, formatting, live overdue & deadline helpers
-│   ├── orderUtils.js       # Stats, chef workload, tie-aware insights & filter helpers
-│   └── validation.js       # Order & chef form validation rules
+│   ├── chatParser.js           # Rule-based chat parser, Hinglish dates & duplicate detector
+│   ├── dateUtils.js            # Greeting, formatting, live overdue & deadline helpers
+│   ├── orderUtils.js           # Stats, chef workload, tie-aware insights & filter helpers
+│   └── validation.js           # Order & chef form validation rules
 ├── App.jsx
 └── main.jsx
 ```
@@ -159,8 +164,8 @@ npm run preview  # Preview the production build locally
 ## LocalStorage Persistence
 
 All workspace data is stored locally in the browser under three versioned keys:
-- `order-up:orders:v1` — list of order tickets (sanitized on load so malformed entries cannot crash the app)
-- `order-up:chefs:v1` — chef roster (falls back to the default five chefs if invalid)
+- `order-up:orders:v1` — list of order tickets (sanitized on load; defaults to `[]` for new users)
+- `order-up:chefs:v1` — chef roster (sanitized on load; defaults to `[]` for new users)
 - `order-up:preferences:v1` — active chef selection, sidebar collapse state & monotonic `nextOrderNumber`
 
 > **Note:** `LocalStorage` is browser- and device-specific. It persists data across refreshes and syncs across tabs in the same browser, and does not provide multi-user real-time synchronisation.
@@ -169,10 +174,9 @@ All workspace data is stored locally in the browser under three versioned keys:
 
 ## Future Improvements
 
-- **Turn Chat Into Orders:** Rule-based parser allowing teams to paste WhatsApp/Discord messages and review extracted task suggestions before adding them to the board.
-- **Chef Deletion & Reassignment:** Safely remove a chef with reassignment of their existing orders.
 - **Cloud Sync & Auth:** Optional backend (e.g., Supabase / Firebase) for real-time multi-user collaboration across devices.
 - **Export / Import:** JSON/CSV backup and restore for club event retrospectives.
+- **Optional Status Picker in Chat Import:** Manual `To Do` / `In Progress` / `Served` dropdown per parsed chat suggestion.
 
 ---
 
