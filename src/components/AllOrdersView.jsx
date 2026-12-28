@@ -27,7 +27,7 @@ export default function AllOrdersView({
         </div>
         {hasSearch && (
           <button type="button" className="btn-secondary" onClick={onResetSearch}>
-            Clear Search
+            Clear Filters
           </button>
         )}
       </div>
@@ -52,7 +52,9 @@ export default function AllOrdersView({
                   colSpan={7}
                   style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}
                 >
-                  No orders match your current search.
+                  {hasSearch
+                    ? 'No orders match your current search or filters.'
+                    : 'No orders in your kitchen yet.'}
                 </td>
               </tr>
             ) : (

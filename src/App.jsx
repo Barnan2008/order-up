@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AllOrdersView from './components/AllOrdersView';
+import ChatToOrdersModal from './components/ChatToOrdersModal';
 import ChefForm from './components/ChefForm';
 import ChefSummary from './components/ChefSummary';
 import ConfirmModal from './components/ConfirmModal';
@@ -44,6 +45,7 @@ export default function App() {
     insights,
     alerts,
     createOrder,
+    createOrdersBatch,
     updateOrder,
     deleteOrder,
     moveOrder,
@@ -82,6 +84,7 @@ export default function App() {
     initialChef: null,
   });
   const [chefToDelete, setChefToDelete] = useState(null);
+  const [chatImportOpen, setChatImportOpen] = useState(false);
 
   const hasOutdoorOrders = useMemo(
     () =>
@@ -250,6 +253,19 @@ export default function App() {
       }
     },
     [orderModal, updateOrder, createOrder, closeOrderModal, showToast]
+  );
+
+  const handleAddOrdersFromChat = useCallback(
+    (payloads) => {
+      const count = createOrdersBatch(payloads);
+      if (count > 0) {
+        showToast(
+          `Added ${count} ${count === 1 ? 'order' : 'orders'} from chat.`,
+          'success'
+        );
+      }
+    },
+    [createOrdersBatch, showToast]
   );
 
   const handleConfirmDeleteChef = useCallback(
@@ -435,6 +451,7 @@ export default function App() {
                     )
                   }
                   onAddChef={openCreateChefModal}
+                  onOpenChatImport={() => setChatImportOpen(true)}
                   onLoadSampleData={handleRequestLoadSample}
                   onEditOrder={openEditModal}
                   onDeleteOrder={setOrderToDelete}
@@ -583,6 +600,16 @@ export default function App() {
         />
       )}
 
+      {chatImportOpen && (
+        <ChatToOrdersModal
+          chefs={chefs}
+          existingOrders={orders}
+          now={now}
+          onAddOrders={handleAddOrdersFromChat}
+          onClose={() => setChatImportOpen(false)}
+        />
+      )}
+
       {chefToDelete && (
         <DeleteChefModal
           key={chefToDelete.id}
@@ -620,6 +647,7 @@ export default function App() {
         title="Load Sample Data?"
         message="This will replace your current saved orders and chefs with the sample kitchen dataset (with deadlines set relative to right now)."
         confirmLabel="Load Sample Data"
+        variant="primary"
         onConfirm={performLoadSampleData}
         onCancel={() => setConfirmLoadSampleOpen(false)}
       />

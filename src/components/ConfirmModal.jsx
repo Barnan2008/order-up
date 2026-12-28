@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Trash2, X } from 'lucide-react';
+import { RotateCcw, Trash2, X } from 'lucide-react';
 import useFocusTrap from '../hooks/useFocusTrap';
 
 export default function ConfirmModal({
@@ -7,6 +7,7 @@ export default function ConfirmModal({
   title,
   message,
   confirmLabel = 'Delete Order',
+  variant = 'danger',
   onConfirm,
   onCancel,
 }) {
@@ -26,6 +27,9 @@ export default function ConfirmModal({
 
   if (!isOpen) return null;
 
+  const isPrimary = variant === 'primary';
+  const Icon = isPrimary ? RotateCcw : Trash2;
+
   return (
     <div
       className="modal-backdrop"
@@ -40,8 +44,11 @@ export default function ConfirmModal({
       <div className="modal-panel modal-panel-sm" ref={modalRef}>
         <div className="modal-header">
           <div className="modal-title-wrap">
-            <span className="panel-icon danger" aria-hidden="true">
-              <Trash2 size={17} />
+            <span
+              className={`panel-icon ${isPrimary ? 'gold' : 'danger'}`}
+              aria-hidden="true"
+            >
+              <Icon size={17} />
             </span>
             <div>
               <h2 id="confirm-modal-title" className="modal-title">
@@ -71,11 +78,11 @@ export default function ConfirmModal({
           </button>
           <button
             type="button"
-            className="btn-danger"
+            className={isPrimary ? 'btn-primary modal-submit-btn' : 'btn-danger'}
             onClick={onConfirm}
             autoFocus
           >
-            <Trash2 size={14} />
+            <Icon size={14} aria-hidden="true" />
             <span>{confirmLabel}</span>
           </button>
         </div>
