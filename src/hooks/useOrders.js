@@ -20,6 +20,42 @@ const VALID_STATUSES = new Set(['todo', 'in-progress', 'served']);
 const VALID_PRIORITIES = new Set(['HIGH', 'MEDIUM', 'LOW']);
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+const CHEF_AVATAR_COLORS = [
+  '#FF9E64',
+  '#FFC857',
+  '#7DD3FC',
+  '#86EFAC',
+  '#C4B5FD',
+  '#FDA4AF',
+  '#5EEAD4',
+  '#FCD34D',
+];
+
+function generateChefInitials(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function generateChefId(name, existingChefs) {
+  const existingIds = new Set(existingChefs.map((c) => c.id));
+  const slug = String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'member';
+  const baseId = `chef-${slug}`;
+  if (!existingIds.has(baseId)) return baseId;
+  let counter = 2;
+  while (existingIds.has(`${baseId}-${counter}`)) {
+    counter += 1;
+  }
+  return `${baseId}-${counter}`;
+}
+
 function sanitizeOrders(value) {
   if (!Array.isArray(value)) return undefined;
 
@@ -299,6 +335,44 @@ export default function useOrders() {
     }));
   }, [setPreferences]);
 
+  const createChef = useCallback(
+    ({ name, role }) => {
+      setChefs((prev) => {
+        const cleanName = name.trim();
+        const cleanRole = role.trim();
+        const color = CHEF_AVATAR_COLORS[prev.length % CHEF_AVATAR_COLORS.length];
+        const newChef = {
+          id: generateChefId(cleanName, prev),
+          name: cleanName,
+          role: cleanRole,
+          initials: generateChefInitials(cleanName),
+          color,
+        };
+        return [...prev, newChef];
+      });
+    },
+    [setChefs]
+  );
+
+  const updateChef = useCallback(
+    (chefId, { name, role }) => {
+      setChefs((prev) =>
+        prev.map((chef) => {
+          if (chef.id !== chefId) return chef;
+          const cleanName = name.trim();
+          const cleanRole = role.trim();
+          return {
+            ...chef,
+            name: cleanName,
+            role: cleanRole,
+            initials: generateChefInitials(cleanName),
+          };
+        })
+      );
+    },
+    [setChefs]
+  );
+
   const resetDemoData = useCallback(() => {
     setChefs(INITIAL_CHEFS);
     setOrders(INITIAL_ORDERS);
@@ -325,6 +399,8 @@ export default function useOrders() {
     updateOrder,
     deleteOrder,
     moveOrder,
+    createChef,
+    updateChef,
     setCurrentChefId,
     toggleSidebarCollapsed,
     resetDemoData,

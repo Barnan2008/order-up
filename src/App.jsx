@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AllOrdersView from './components/AllOrdersView';
+import ChefForm from './components/ChefForm';
 import ChefSummary from './components/ChefSummary';
 import ConfirmModal from './components/ConfirmModal';
 import FilterBar from './components/FilterBar';
@@ -45,6 +46,8 @@ export default function App() {
     updateOrder,
     deleteOrder,
     moveOrder,
+    createChef,
+    updateChef,
     setCurrentChefId,
     toggleSidebarCollapsed,
     resetDemoData,
@@ -68,6 +71,12 @@ export default function App() {
 
   const [orderToDelete, setOrderToDelete] = useState(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+
+  const [chefModal, setChefModal] = useState({
+    isOpen: false,
+    mode: 'create',
+    initialChef: null,
+  });
 
   const hasOutdoorOrders = useMemo(
     () =>
@@ -187,6 +196,33 @@ export default function App() {
   const closeOrderModal = useCallback(() => {
     setOrderModal((prev) => ({ ...prev, isOpen: false }));
   }, []);
+
+  const openCreateChefModal = useCallback(() => {
+    setChefModal({ isOpen: true, mode: 'create', initialChef: null });
+  }, []);
+
+  const openEditChefModal = useCallback((chef) => {
+    setChefModal({ isOpen: true, mode: 'edit', initialChef: chef });
+  }, []);
+
+  const closeChefModal = useCallback(() => {
+    setChefModal((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  const handleChefSubmit = useCallback(
+    (payload) => {
+      if (chefModal.mode === 'edit' && chefModal.initialChef) {
+        updateChef(chefModal.initialChef.id, payload);
+        closeChefModal();
+        showToast(`Updated Chef ${payload.name}.`, 'success');
+      } else {
+        createChef(payload);
+        closeChefModal();
+        showToast(`Added Chef ${payload.name} to the kitchen.`, 'success');
+      }
+    },
+    [chefModal, updateChef, createChef, closeChefModal, showToast]
+  );
 
   const handleOrderSubmit = useCallback(
     (payload) => {
@@ -410,6 +446,8 @@ export default function App() {
                 chefStats={chefStats}
                 selectedChefId={filters.chefId !== 'all' ? filters.chefId : null}
                 onFilterByChef={handleFilterByChef}
+                onAddChef={openCreateChefModal}
+                onEditChef={openEditChefModal}
               />
             </div>
           )}
@@ -446,6 +484,17 @@ export default function App() {
           chefs={chefs}
           onSubmit={handleOrderSubmit}
           onClose={closeOrderModal}
+        />
+      )}
+
+      {chefModal.isOpen && (
+        <ChefForm
+          key={`${chefModal.mode}-${chefModal.initialChef?.id || 'new'}`}
+          mode={chefModal.mode}
+          initialChef={chefModal.initialChef}
+          existingChefs={chefs}
+          onSubmit={handleChefSubmit}
+          onClose={closeChefModal}
         />
       )}
 

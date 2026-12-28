@@ -1,9 +1,11 @@
-import { Filter } from 'lucide-react';
+import { Filter, Pencil, Plus } from 'lucide-react';
 
 export default function ChefSummary({
   chefStats,
   selectedChefId,
   onFilterByChef,
+  onAddChef,
+  onEditChef,
 }) {
   return (
     <section aria-label="Chef workload and performance">
@@ -11,19 +13,30 @@ export default function ChefSummary({
         <div className="section-title-group">
           <h2 className="section-title">Chef Performance</h2>
           <span className="section-subtitle">
-            Dynamic workload breakdown across {chefStats.length} chefs
+            Dynamic workload breakdown across {chefStats.length}{' '}
+            {chefStats.length === 1 ? 'chef' : 'chefs'}
           </span>
         </div>
 
-        {selectedChefId && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          {selectedChefId && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => onFilterByChef(null)}
+            >
+              Show All Chefs
+            </button>
+          )}
           <button
             type="button"
-            className="btn-secondary"
-            onClick={() => onFilterByChef(null)}
+            className="btn-primary"
+            onClick={onAddChef}
           >
-            Show All Chefs
+            <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
+            <span>Add Chef</span>
           </button>
-        )}
+        </div>
       </div>
 
       <div className="chef-grid">
@@ -49,9 +62,20 @@ export default function ChefSummary({
                   </div>
                 </div>
 
-                <span className={`workload-badge ${chef.workload}`}>
-                  {chef.workload}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                  <span className={`workload-badge ${chef.workload}`}>
+                    {chef.workload}
+                  </span>
+                  <button
+                    type="button"
+                    className="card-icon-btn"
+                    onClick={() => onEditChef(chef)}
+                    aria-label={`Edit chef ${chef.name}`}
+                    title={`Edit ${chef.name}`}
+                  >
+                    <Pencil size={13} />
+                  </button>
+                </div>
               </div>
 
               <div className="chef-stats-row">

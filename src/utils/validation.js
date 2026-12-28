@@ -51,3 +51,41 @@ export function validateOrderForm(values, { isEditing = false } = {}) {
 export function hasValidationErrors(errors) {
   return Object.keys(errors).length > 0;
 }
+
+export function validateChefForm(
+  values,
+  existingChefs = [],
+  { editingChefId = null } = {}
+) {
+  const errors = {};
+
+  const trimmedName = (values.name || '').trim();
+  if (!trimmedName) {
+    errors.name = 'Chef name is required.';
+  } else if (trimmedName.length < 2) {
+    errors.name = 'Chef name must be at least 2 characters.';
+  } else if (trimmedName.length > 40) {
+    errors.name = 'Chef name must be 40 characters or fewer.';
+  } else {
+    const lowerName = trimmedName.toLowerCase();
+    const isDuplicate = existingChefs.some(
+      (chef) =>
+        chef.id !== editingChefId &&
+        String(chef.name || '').trim().toLowerCase() === lowerName
+    );
+    if (isDuplicate) {
+      errors.name = 'A chef with this name already exists.';
+    }
+  }
+
+  const trimmedRole = (values.role || '').trim();
+  if (!trimmedRole) {
+    errors.role = 'Role is required.';
+  } else if (trimmedRole.length < 2) {
+    errors.role = 'Role must be at least 2 characters.';
+  } else if (trimmedRole.length > 48) {
+    errors.role = 'Role must be 48 characters or fewer.';
+  }
+
+  return errors;
+}
