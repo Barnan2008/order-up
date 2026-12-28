@@ -18,35 +18,91 @@ const STORAGE_KEYS = {
 
 const VALID_STATUSES = new Set(['todo', 'in-progress', 'served']);
 const VALID_PRIORITIES = new Set(['HIGH', 'MEDIUM', 'LOW']);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function isValidOrdersArray(value) {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (item) =>
-        item &&
-        typeof item === 'object' &&
-        typeof item.id === 'string' &&
-        typeof item.title === 'string' &&
-        typeof item.chefId === 'string' &&
-        VALID_STATUSES.has(item.status) &&
-        VALID_PRIORITIES.has(item.priority)
-    )
-  );
+function sanitizeOrders(value) {
+  if (!Array.isArray(value)) return undefined;
+
+  const seenIds = new Set();
+  const cleanOrders = [];
+
+  value.forEach((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+
+    const id = typeof item.id === 'string' ? item.id.trim() : '';
+    const title = typeof item.title === 'string' ? item.title.trim() : '';
+    if (!id || !title || seenIds.has(id)) return;
+    seenIds.add(id);
+
+    const status = VALID_STATUSES.has(item.status) ? item.status : 'todo';
+    const priority = VALID_PRIORITIES.has(item.priority) ? item.priority : 'MEDIUM';
+    const chefId = typeof item.chefId === 'string' ? item.chefId : '';
+    const description = typeof item.description === 'string' ? item.description : '';
+
+    let deadline = null;
+    if (typeof item.deadline === 'string' && item.deadline.trim()) {
+      const parsed = new Date(item.deadline);
+      if (!Number.isNaN(parsed.getTime())) {
+        deadline = parsed.toISOString();
+      }
+    }
+
+    const isOutdoorEvent = item.isOutdoorEvent === true;
+    const eventDate =
+      isOutdoorEvent &&
+      typeof item.eventDate === 'string' &&
+      ISO_DATE_RE.test(item.eventDate)
+        ? item.eventDate
+        : null;
+
+    cleanOrders.push({
+      id,
+      title,
+      description,
+      chefId,
+      deadline,
+      priority,
+      status,
+      isOutdoorEvent,
+      eventDate,
+    });
+  });
+
+  return cleanOrders;
 }
 
-function isValidChefsArray(value) {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.every(
-      (item) =>
-        item &&
-        typeof item === 'object' &&
-        typeof item.id === 'string' &&
-        typeof item.name === 'string'
-    )
-  );
+function sanitizeChefs(value) {
+  if (!Array.isArray(value)) return undefined;
+
+  const seenIds = new Set();
+  const cleanChefs = [];
+
+  value.forEach((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+    const id = typeof item.id === 'string' ? item.id.trim() : '';
+    const name = typeof item.name === 'string' ? item.name.trim() : '';
+    if (!id || !name || seenIds.has(id)) return;
+    seenIds.add(id);
+
+    const fallbackInitials = name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('');
+
+    cleanChefs.push({
+      id,
+      name,
+      role: typeof item.role === 'string' && item.role.trim() ? item.role : 'Chef',
+      initials:
+        typeof item.initials === 'string' && item.initials.trim()
+          ? item.initials
+          : fallbackInitials || '?',
+      color: typeof item.color === 'string' && item.color.trim() ? item.color : '#A8A39B',
+    });
+  });
+
+  return cleanChefs.length > 0 ? cleanChefs : undefined;
 }
 
 function isValidPreferences(value) {
@@ -69,13 +125,13 @@ export default function useOrders() {
   const [orders, setOrders] = useLocalStorage(
     STORAGE_KEYS.orders,
     INITIAL_ORDERS,
-    { validate: isValidOrdersArray }
+    { sanitize: sanitizeOrders }
   );
 
   const [chefs, setChefs] = useLocalStorage(
     STORAGE_KEYS.chefs,
     INITIAL_CHEFS,
-    { validate: isValidChefsArray }
+    { sanitize: sanitizeChefs }
   );
 
   const [preferences, setPreferences] = useLocalStorage(

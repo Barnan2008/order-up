@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-function readStoredValue(key, initialValue, validate) {
+function readStoredValue(key, initialValue, validate, sanitize) {
   const getFallback = () =>
     typeof initialValue === 'function' ? initialValue() : initialValue;
 
@@ -15,6 +15,13 @@ function readStoredValue(key, initialValue, validate) {
     }
 
     const parsed = JSON.parse(raw);
+    if (sanitize) {
+      const sanitized = sanitize(parsed);
+      if (sanitized !== undefined) return sanitized;
+      console.warn(`[useLocalStorage] Invalid shape for "${key}". Using fallback.`);
+      return getFallback();
+    }
+
     if (validate && !validate(parsed)) {
       console.warn(`[useLocalStorage] Invalid shape for "${key}". Using fallback.`);
       return getFallback();
@@ -28,16 +35,18 @@ function readStoredValue(key, initialValue, validate) {
 }
 
 export default function useLocalStorage(key, initialValue, options = {}) {
-  const { validate } = options;
+  const { validate, sanitize } = options;
   const validateRef = useRef(validate);
+  const sanitizeRef = useRef(sanitize);
   const initialValueRef = useRef(initialValue);
 
   useEffect(() => {
     validateRef.current = validate;
-  }, [validate]);
+    sanitizeRef.current = sanitize;
+  }, [validate, sanitize]);
 
   const [storedValue, setStoredValue] = useState(() =>
-    readStoredValue(key, initialValue, validate)
+    readStoredValue(key, initialValue, validate, sanitize)
   );
 
   // Saves sample/fallback data on first load (so deadlines never reset on refresh),
@@ -73,6 +82,13 @@ export default function useLocalStorage(key, initialValue, options = {}) {
 
       try {
         const parsed = JSON.parse(event.newValue);
+        if (sanitizeRef.current) {
+          const sanitized = sanitizeRef.current(parsed);
+          if (sanitized !== undefined) {
+            setStoredValue(sanitized);
+          }
+          return;
+        }
         if (validateRef.current && !validateRef.current(parsed)) return;
         setStoredValue(parsed);
       } catch {

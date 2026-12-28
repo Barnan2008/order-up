@@ -48,7 +48,7 @@ export async function fetchOutdoorForecast({ signal } = {}) {
 }
 
 export function formatEventDateShort(dateStr) {
-  if (!dateStr) return '';
+  if (typeof dateStr !== 'string' || !dateStr) return '';
   const [year, month, day] = dateStr.split('-').map(Number);
   if (!year || !month || !day) return dateStr;
   const date = new Date(year, month - 1, day);

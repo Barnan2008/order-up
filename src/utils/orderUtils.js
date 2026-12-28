@@ -177,11 +177,14 @@ export function filterOrders(
     if (!matchesDeadlineFilter(order, deadline, nowMs)) return false;
 
     if (query) {
-      const chefName = chefsById[order.chefId]?.name?.toLowerCase() || '';
+      const chefName = String(chefsById[order.chefId]?.name ?? '').toLowerCase();
+      const title = String(order.title ?? '').toLowerCase();
+      const description = String(order.description ?? '').toLowerCase();
+      const id = String(order.id ?? '').toLowerCase();
       const matchesText =
-        order.title.toLowerCase().includes(query) ||
-        order.description.toLowerCase().includes(query) ||
-        order.id.toLowerCase().includes(query) ||
+        title.includes(query) ||
+        description.includes(query) ||
+        id.includes(query) ||
         chefName.includes(query);
       if (!matchesText) return false;
     }
