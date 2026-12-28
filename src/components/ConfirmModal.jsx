@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Trash2, X } from 'lucide-react';
+import useFocusTrap from '../hooks/useFocusTrap';
 
 export default function ConfirmModal({
   isOpen,
@@ -9,6 +10,9 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const modalRef = useRef(null);
+  useFocusTrap(modalRef, isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event) => {
@@ -33,7 +37,7 @@ export default function ConfirmModal({
         if (event.target === event.currentTarget) onCancel();
       }}
     >
-      <div className="modal-panel modal-panel-sm">
+      <div className="modal-panel modal-panel-sm" ref={modalRef}>
         <div className="modal-header">
           <div className="modal-title-wrap">
             <span className="panel-icon danger" aria-hidden="true">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ChefHat, X } from 'lucide-react';
 import { ORDER_COLUMNS } from '../data/initialData';
+import useFocusTrap from '../hooks/useFocusTrap';
 import { getMinDateTimeLocal, toDateTimeLocalValue } from '../utils/dateUtils';
 import { hasValidationErrors, validateOrderForm } from '../utils/validation';
 
@@ -49,6 +50,9 @@ export default function OrderForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const titleInputRef = useRef(null);
+  const modalRef = useRef(null);
+
+  useFocusTrap(modalRef, true);
 
   useEffect(() => {
     const focusTimer = window.setTimeout(() => {
@@ -132,7 +136,7 @@ export default function OrderForm({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="modal-panel">
+      <div className="modal-panel" ref={modalRef}>
         <div className="modal-header">
           <div className="modal-title-wrap">
             <span className="panel-icon" aria-hidden="true">
