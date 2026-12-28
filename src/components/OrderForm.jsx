@@ -19,8 +19,10 @@ export default function OrderForm({
   chefs,
   onSubmit,
   onClose,
+  onOpenAddChef,
 }) {
   const isEditing = mode === 'edit' && Boolean(initialOrder);
+  const hasNoChefs = chefs.length === 0;
 
   const [values, setValues] = useState(() =>
     isEditing && initialOrder
@@ -165,6 +167,38 @@ export default function OrderForm({
           </button>
         </div>
 
+        {hasNoChefs ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: 12,
+              padding: '20px 12px 8px',
+            }}
+          >
+            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', maxWidth: 360, lineHeight: 1.55 }}>
+              You need at least one chef in your kitchen before you can assign and
+              create an order.
+            </p>
+            <div className="modal-actions" style={{ width: '100%', justifyContent: 'center' }}>
+              <button type="button" className="btn-secondary" onClick={onClose}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn-primary modal-submit-btn"
+                onClick={() => {
+                  onClose();
+                  onOpenAddChef?.();
+                }}
+              >
+                Add First Chef
+              </button>
+            </div>
+          </div>
+        ) : (
         <form className="modal-form" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
             <label htmlFor="order-title" className="form-label">
@@ -400,6 +434,7 @@ export default function OrderForm({
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

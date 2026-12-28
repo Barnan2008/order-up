@@ -66,8 +66,14 @@ export default function Header({
             {VIEW_LABELS[activeView] || 'Kitchen Dashboard'}
           </span>
           <span className="topbar-date">
-            {greeting},{' '}
-            <span className="topbar-chef-name">Chef {currentChef.name}</span>
+            {greeting}
+            {currentChef ? (
+              <>
+                , <span className="topbar-chef-name">Chef {currentChef.name}</span>
+              </>
+            ) : (
+              <span className="topbar-chef-name">Chef</span>
+            )}
             <span className="topbar-sep" aria-hidden="true">
               &bull;
             </span>
@@ -159,19 +165,24 @@ export default function Header({
           <span className="btn-label">Add Order</span>
         </button>
 
-        <div className="profile-chip" title={`${currentChef.name} — ${currentChef.role}`}>
-          <span
-            className="chef-avatar"
-            style={{ backgroundColor: currentChef.color }}
-            aria-hidden="true"
+        {currentChef && (
+          <div
+            className="profile-chip"
+            title={`${currentChef.name} — ${currentChef.role}`}
           >
-            {currentChef.initials}
-          </span>
-          <div className="profile-text">
-            <div className="profile-name">{currentChef.name}</div>
-            <div className="profile-role">{currentChef.role}</div>
+            <span
+              className="chef-avatar"
+              style={{ backgroundColor: currentChef.color }}
+              aria-hidden="true"
+            >
+              {currentChef.initials}
+            </span>
+            <div className="profile-text">
+              <div className="profile-name">{currentChef.name}</div>
+              <div className="profile-role">{currentChef.role}</div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </header>
   );

@@ -1,4 +1,4 @@
-import { Filter, Pencil, Plus } from 'lucide-react';
+import { Filter, Pencil, Plus, Users } from 'lucide-react';
 
 export default function ChefSummary({
   chefStats,
@@ -39,7 +39,27 @@ export default function ChefSummary({
         </div>
       </div>
 
-      <div className="chef-grid">
+      {chefStats.length === 0 ? (
+        <div className="search-empty-state" role="status">
+          <span className="empty-column-icon" aria-hidden="true">
+            <Users size={20} />
+          </span>
+          <h3>No chefs in your kitchen yet</h3>
+          <p>
+            Add your first team member so you can assign orders, track workloads,
+            and filter by chef.
+          </p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={onAddChef}
+          >
+            <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
+            <span>Add First Chef</span>
+          </button>
+        </div>
+      ) : (
+        <div className="chef-grid">
         {chefStats.map((chef) => {
           const isSelected = selectedChefId === chef.id;
           return (
@@ -129,7 +149,8 @@ export default function ChefSummary({
             </article>
           );
         })}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

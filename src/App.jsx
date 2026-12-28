@@ -50,7 +50,8 @@ export default function App() {
     updateChef,
     setCurrentChefId,
     toggleSidebarCollapsed,
-    resetDemoData,
+    loadSampleData,
+    clearAllData,
   } = useOrders();
 
   const [activeView, setActiveView] = useState('dashboard');
@@ -70,7 +71,8 @@ export default function App() {
   });
 
   const [orderToDelete, setOrderToDelete] = useState(null);
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [confirmLoadSampleOpen, setConfirmLoadSampleOpen] = useState(false);
+  const [confirmClearAllOpen, setConfirmClearAllOpen] = useState(false);
 
   const [chefModal, setChefModal] = useState({
     isOpen: false,
@@ -145,20 +147,27 @@ export default function App() {
     [orders, filters, searchQuery, chefsById, now]
   );
 
+  const currentChefId = currentChef?.id || null;
+
   const myOrders = useMemo(
     () =>
-      filterOrders(
-        orders,
-        { ...filters, chefId: currentChef.id, searchQuery },
-        chefsById,
-        now
-      ),
-    [orders, filters, currentChef.id, searchQuery, chefsById, now]
+      currentChefId
+        ? filterOrders(
+            orders,
+            { ...filters, chefId: currentChefId, searchQuery },
+            chefsById,
+            now
+          )
+        : [],
+    [orders, filters, currentChefId, searchQuery, chefsById, now]
   );
 
   const myTotalCount = useMemo(
-    () => orders.filter((o) => o.chefId === currentChef.id).length,
-    [orders, currentChef.id]
+    () =>
+      currentChefId
+        ? orders.filter((o) => o.chefId === currentChefId).length
+        : 0,
+    [orders, currentChefId]
   );
 
   const navCounts = useMemo(
@@ -177,10 +186,10 @@ export default function App() {
         mode: 'create',
         initialOrder: null,
         defaultStatus: status,
-        defaultChefId: chefId || currentChef.id,
+        defaultChefId: chefId || currentChefId || '',
       });
     },
-    [currentChef.id]
+    [currentChefId]
   );
 
   const openEditModal = useCallback((order) => {
@@ -265,13 +274,29 @@ export default function App() {
     [moveOrder, showToast]
   );
 
-  const handleConfirmReset = useCallback(() => {
-    resetDemoData();
+  const performLoadSampleData = useCallback(() => {
+    loadSampleData();
     setFilters(DEFAULT_FILTERS);
     setSearchQuery('');
-    setConfirmResetOpen(false);
-    showToast('Restored default sample orders.', 'info');
-  }, [resetDemoData, showToast]);
+    setConfirmLoadSampleOpen(false);
+    showToast('Loaded sample chefs and orders.', 'success');
+  }, [loadSampleData, showToast]);
+
+  const handleRequestLoadSample = useCallback(() => {
+    if (orders.length > 0 || chefs.length > 0) {
+      setConfirmLoadSampleOpen(true);
+    } else {
+      performLoadSampleData();
+    }
+  }, [orders.length, chefs.length, performLoadSampleData]);
+
+  const handleConfirmClearAll = useCallback(() => {
+    clearAllData();
+    setFilters(DEFAULT_FILTERS);
+    setSearchQuery('');
+    setConfirmClearAllOpen(false);
+    showToast('Cleared all orders and chefs.', 'warning');
+  }, [clearAllData, showToast]);
 
   const handleFilterByChef = useCallback(
     (chefId) => {
@@ -362,6 +387,8 @@ export default function App() {
                 <OrderBoard
                   orders={visibleBoardOrders}
                   chefsById={chefsById}
+                  hasChefs={chefs.length > 0}
+                  isMainBoard
                   now={now}
                   weather={weather}
                   activeChefFilterName={activeChefFilterName}
@@ -371,9 +398,11 @@ export default function App() {
                   onAddOrder={(status) =>
                     openCreateModal(
                       status,
-                      filters.chefId !== 'all' ? filters.chefId : currentChef.id
+                      filters.chefId !== 'all' ? filters.chefId : currentChefId || ''
                     )
                   }
+                  onAddChef={openCreateChefModal}
+                  onLoadSampleData={handleRequestLoadSample}
                   onEditOrder={openEditModal}
                   onDeleteOrder={setOrderToDelete}
                   onMoveStatus={handleMoveStatus}
@@ -413,30 +442,49 @@ export default function App() {
               className="animate-in"
               style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
             >
-              <FilterBar
-                filters={filters}
-                chefs={chefs}
-                searchQuery={searchQuery}
-                totalCount={myTotalCount}
-                filteredCount={myOrders.length}
-                onChangeFilter={updateFilter}
-                onClearAll={clearAllFilters}
-                hideChefFilter
-              />
-              <OrderBoard
-                orders={myOrders}
-                chefsById={chefsById}
-                now={now}
-                weather={weather}
-                activeChefFilterName={`${currentChef.name} (My Orders)`}
-                onClearChefFilter={() => setActiveView('dashboard')}
-                hasActiveFilters={hasMyOrdersActiveFilters}
-                onClearAllFilters={clearAllFilters}
-                onAddOrder={(status) => openCreateModal(status, currentChef.id)}
-                onEditOrder={openEditModal}
-                onDeleteOrder={setOrderToDelete}
-                onMoveStatus={handleMoveStatus}
-              />
+              {currentChef ? (
+                <>
+                  <FilterBar
+                    filters={filters}
+                    chefs={chefs}
+                    searchQuery={searchQuery}
+                    totalCount={myTotalCount}
+                    filteredCount={myOrders.length}
+                    onChangeFilter={updateFilter}
+                    onClearAll={clearAllFilters}
+                    hideChefFilter
+                  />
+                  <OrderBoard
+                    orders={myOrders}
+                    chefsById={chefsById}
+                    hasChefs={chefs.length > 0}
+                    now={now}
+                    weather={weather}
+                    activeChefFilterName={`${currentChef.name} (My Orders)`}
+                    onClearChefFilter={() => setActiveView('dashboard')}
+                    hasActiveFilters={hasMyOrdersActiveFilters}
+                    onClearAllFilters={clearAllFilters}
+                    onAddOrder={(status) => openCreateModal(status, currentChef.id)}
+                    onEditOrder={openEditModal}
+                    onDeleteOrder={setOrderToDelete}
+                    onMoveStatus={handleMoveStatus}
+                  />
+                </>
+              ) : (
+                <div className="search-empty-state" role="status">
+                  <h3>No active chef yet</h3>
+                  <p>
+                    Add a chef first to see orders assigned to you under My Orders.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={openCreateChefModal}
+                  >
+                    Add First Chef
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -456,7 +504,7 @@ export default function App() {
             <div className="animate-in">
               <SettingsView
                 chefs={chefs}
-                currentChefId={currentChef.id}
+                currentChefId={currentChefId}
                 orderCount={orders.length}
                 onChangeChef={(id) => {
                   setCurrentChefId(id);
@@ -465,7 +513,9 @@ export default function App() {
                     'success'
                   );
                 }}
-                onResetDemoData={() => setConfirmResetOpen(true)}
+                onAddChef={openCreateChefModal}
+                onLoadSampleData={handleRequestLoadSample}
+                onClearAllData={() => setConfirmClearAllOpen(true)}
               />
             </div>
           )}
@@ -484,6 +534,7 @@ export default function App() {
           chefs={chefs}
           onSubmit={handleOrderSubmit}
           onClose={closeOrderModal}
+          onOpenAddChef={openCreateChefModal}
         />
       )}
 
@@ -512,12 +563,21 @@ export default function App() {
       />
 
       <ConfirmModal
-        isOpen={confirmResetOpen}
-        title="Reset to Sample Data?"
-        message="This will replace your current locally saved orders and preferences with the default sample kitchen dataset."
-        confirmLabel="Reset Data"
-        onConfirm={handleConfirmReset}
-        onCancel={() => setConfirmResetOpen(false)}
+        isOpen={confirmLoadSampleOpen}
+        title="Load Sample Data?"
+        message="This will replace your current saved orders and chefs with the sample kitchen dataset (with deadlines set relative to right now)."
+        confirmLabel="Load Sample Data"
+        onConfirm={performLoadSampleData}
+        onCancel={() => setConfirmLoadSampleOpen(false)}
+      />
+
+      <ConfirmModal
+        isOpen={confirmClearAllOpen}
+        title="Clear All Data?"
+        message="This will permanently delete all saved orders and chefs from this browser and return ORDER UP to a clean start."
+        confirmLabel="Clear All Data"
+        onConfirm={handleConfirmClearAll}
+        onCancel={() => setConfirmClearAllOpen(false)}
       />
 
       <Toast toasts={toasts} onDismiss={dismissToast} />

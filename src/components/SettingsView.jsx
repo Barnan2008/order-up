@@ -1,13 +1,22 @@
 import { useMemo } from 'react';
-import { Database, RotateCcw, Settings2, ShieldCheck } from 'lucide-react';
+import {
+  Database,
+  Plus,
+  RotateCcw,
+  Settings2,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react';
 import CustomSelect from './CustomSelect';
 
 export default function SettingsView({
   chefs,
   currentChefId,
   onChangeChef,
+  onAddChef,
   orderCount,
-  onResetDemoData,
+  onLoadSampleData,
+  onClearAllData,
 }) {
   const chefOptions = useMemo(
     () => chefs.map((chef) => ({ value: chef.id, label: chef.name })),
@@ -47,13 +56,25 @@ export default function SettingsView({
                   Used for &ldquo;My Orders&rdquo; and header greeting
                 </div>
               </div>
-              <CustomSelect
-                value={currentChefId}
-                options={chefOptions}
-                onChange={onChangeChef}
-                ariaLabel="Select active chef"
-                align="right"
-              />
+              {chefs.length > 0 ? (
+                <CustomSelect
+                  value={currentChefId || ''}
+                  options={chefOptions}
+                  onChange={onChangeChef}
+                  ariaLabel="Select active chef"
+                  align="right"
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ height: 34, padding: '0 12px', fontSize: 12 }}
+                  onClick={onAddChef}
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  <span>Add Chef</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -71,24 +92,51 @@ export default function SettingsView({
                 </p>
               </div>
             </div>
-            <span className="phase-badge tabular-nums">{orderCount} orders</span>
+            <span className="phase-badge tabular-nums">
+              {orderCount} {orderCount === 1 ? 'order' : 'orders'}
+            </span>
           </div>
 
           <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
             Orders, chef profiles, and preferences are saved locally using{' '}
             <code style={{ color: 'var(--accent-gold)' }}>LocalStorage</code>. Data
-            persists across page refreshes on this browser, and does not sync across
-            separate devices or users.
+            persists across page refreshes and syncs across tabs in this browser,
+            and does not sync across separate devices or users.
           </p>
 
-          <div style={{ marginTop: 'auto', paddingTop: 6 }}>
+          <div
+            style={{
+              marginTop: 'auto',
+              paddingTop: 6,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              flexWrap: 'wrap',
+            }}
+          >
             <button
               type="button"
               className="btn-secondary"
-              onClick={onResetDemoData}
+              onClick={onLoadSampleData}
             >
-              <RotateCcw size={14} />
-              <span>Reset to Sample Data</span>
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Load Sample Data</span>
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={onClearAllData}
+              disabled={orderCount === 0 && chefs.length === 0}
+              style={{
+                opacity: orderCount === 0 && chefs.length === 0 ? 0.45 : 1,
+                cursor:
+                  orderCount === 0 && chefs.length === 0
+                    ? 'not-allowed'
+                    : 'pointer',
+              }}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              <span>Clear All Data</span>
             </button>
           </div>
         </div>
@@ -121,6 +169,12 @@ export default function SettingsView({
             </div>
             <div className="setting-row">
               <span style={{ fontSize: 13 }}>LocalStorage Persistence</span>
+              <span className="phase-badge" style={{ color: 'var(--status-success)' }}>
+                Done
+              </span>
+            </div>
+            <div className="setting-row">
+              <span style={{ fontSize: 13 }}>Outdoor Rain Warnings</span>
               <span className="phase-badge" style={{ color: 'var(--status-success)' }}>
                 Done
               </span>

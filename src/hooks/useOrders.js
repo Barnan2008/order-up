@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
-import { INITIAL_CHEFS, INITIAL_ORDERS } from '../data/initialData';
+import { createSampleOrders, INITIAL_CHEFS } from '../data/initialData';
 import { isDeadlineSoon, isOrderOverdue } from '../utils/dateUtils';
 import {
   computeChefStats,
@@ -57,7 +57,7 @@ function generateChefId(name, existingChefs) {
 }
 
 function sanitizeOrders(value) {
-  if (!Array.isArray(value)) return undefined;
+  if (!Array.isArray(value)) return [];
 
   const seenIds = new Set();
   const cleanOrders = [];
@@ -108,7 +108,7 @@ function sanitizeOrders(value) {
 }
 
 function sanitizeChefs(value) {
-  if (!Array.isArray(value)) return undefined;
+  if (!Array.isArray(value)) return [];
 
   const seenIds = new Set();
   const cleanChefs = [];
@@ -138,7 +138,7 @@ function sanitizeChefs(value) {
     });
   });
 
-  return cleanChefs.length > 0 ? cleanChefs : undefined;
+  return cleanChefs;
 }
 
 function isValidPreferences(value) {
@@ -160,22 +160,22 @@ function getNextOrderNumber(existingOrders, storedNext = 101) {
 export default function useOrders() {
   const [orders, setOrders] = useLocalStorage(
     STORAGE_KEYS.orders,
-    INITIAL_ORDERS,
+    [],
     { sanitize: sanitizeOrders }
   );
 
   const [chefs, setChefs] = useLocalStorage(
     STORAGE_KEYS.chefs,
-    INITIAL_CHEFS,
+    [],
     { sanitize: sanitizeChefs }
   );
 
   const [preferences, setPreferences] = useLocalStorage(
     STORAGE_KEYS.preferences,
     {
-      currentChefId: INITIAL_CHEFS[0].id,
+      currentChefId: null,
       sidebarCollapsed: false,
-      nextOrderNumber: getNextOrderNumber(INITIAL_ORDERS),
+      nextOrderNumber: 101,
     },
     { validate: isValidPreferences }
   );
@@ -211,7 +211,10 @@ export default function useOrders() {
     [chefs]
   );
 
-  const currentChef = chefsById[preferences.currentChefId] || chefs[0];
+  const currentChef =
+    (preferences.currentChefId && chefsById[preferences.currentChefId]) ||
+    chefs[0] ||
+    null;
 
   const stats = useMemo(() => computeOrderStats(orders, now), [orders, now]);
   const kitchenStatus = useMemo(() => getKitchenStatus(orders, now), [orders, now]);
@@ -337,21 +340,24 @@ export default function useOrders() {
 
   const createChef = useCallback(
     ({ name, role }) => {
-      setChefs((prev) => {
-        const cleanName = name.trim();
-        const cleanRole = role.trim();
-        const color = CHEF_AVATAR_COLORS[prev.length % CHEF_AVATAR_COLORS.length];
-        const newChef = {
-          id: generateChefId(cleanName, prev),
-          name: cleanName,
-          role: cleanRole,
-          initials: generateChefInitials(cleanName),
-          color,
-        };
-        return [...prev, newChef];
+      const cleanName = name.trim();
+      const cleanRole = role.trim();
+      const newChefId = generateChefId(cleanName, chefs);
+      const color = CHEF_AVATAR_COLORS[chefs.length % CHEF_AVATAR_COLORS.length];
+      const newChef = {
+        id: newChefId,
+        name: cleanName,
+        role: cleanRole,
+        initials: generateChefInitials(cleanName),
+        color,
+      };
+      setChefs((prev) => [...prev, newChef]);
+      setPreferences((prev) => {
+        if (prev.currentChefId) return prev;
+        return { ...prev, currentChefId: newChefId };
       });
     },
-    [setChefs]
+    [chefs, setChefs, setPreferences]
   );
 
   const updateChef = useCallback(
@@ -373,15 +379,26 @@ export default function useOrders() {
     [setChefs]
   );
 
-  const resetDemoData = useCallback(() => {
+  const loadSampleData = useCallback(() => {
+    const sampleOrders = createSampleOrders();
     setChefs(INITIAL_CHEFS);
-    setOrders(INITIAL_ORDERS);
-    setPreferences({
+    setOrders(sampleOrders);
+    setPreferences((prev) => ({
+      ...prev,
       currentChefId: INITIAL_CHEFS[0].id,
-      sidebarCollapsed: false,
-      nextOrderNumber: getNextOrderNumber(INITIAL_ORDERS),
-    });
+      nextOrderNumber: getNextOrderNumber(sampleOrders),
+    }));
   }, [setChefs, setOrders, setPreferences]);
+
+  const clearAllData = useCallback(() => {
+    setOrders([]);
+    setChefs([]);
+    setPreferences((prev) => ({
+      ...prev,
+      currentChefId: null,
+      nextOrderNumber: 101,
+    }));
+  }, [setOrders, setChefs, setPreferences]);
 
   return {
     now,
@@ -403,6 +420,7 @@ export default function useOrders() {
     updateChef,
     setCurrentChefId,
     toggleSidebarCollapsed,
-    resetDemoData,
+    loadSampleData,
+    clearAllData,
   };
 }
