@@ -11,7 +11,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { ChefHat, MessageSquarePlus, Plus, RotateCcw, SearchX } from 'lucide-react';
+import { ChefHat, MessageSquareText, Plus, RotateCcw, SearchX, Sparkles } from 'lucide-react';
 import { ORDER_COLUMNS } from '../data/initialData';
 import OrderCard from './OrderCard';
 import OrderColumn from './OrderColumn';
@@ -142,12 +142,14 @@ export default function OrderBoard({
           {onOpenChatImport && (
             <button
               type="button"
-              className="btn-secondary"
-              style={{ height: 34, padding: '0 12px', fontSize: 12 }}
+              className="chat-import-btn"
               onClick={onOpenChatImport}
             >
-              <MessageSquarePlus size={14} aria-hidden="true" />
-              <span>From Chat</span>
+              <span className="chat-import-icon-wrap" aria-hidden="true">
+                <MessageSquareText size={15} strokeWidth={2.2} />
+                <Sparkles size={10} className="chat-import-sparkle" />
+              </span>
+              <span>Create Orders from Chat</span>
             </button>
           )}
         </div>
