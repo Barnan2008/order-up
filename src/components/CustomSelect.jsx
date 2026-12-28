@@ -7,6 +7,7 @@ export default function CustomSelect({
   onChange,
   ariaLabel,
   isActive = false,
+  align = 'left',
 }) {
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -94,7 +95,7 @@ export default function CustomSelect({
 
       {open && (
         <ul
-          className="custom-select-menu"
+          className={`custom-select-menu ${align === 'right' ? 'align-right' : ''}`}
           role="listbox"
           aria-label={ariaLabel}
         >

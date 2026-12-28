@@ -1557,6 +1557,11 @@
   animation: fadeIn 140ms ease-out;
 }
 
+.custom-select-menu.align-right {
+  left: auto;
+  right: 0;
+}
+
 .custom-select-option {
   display: flex;
   align-items: center;

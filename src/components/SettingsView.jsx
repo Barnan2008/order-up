@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { Database, RotateCcw, Settings2, ShieldCheck } from 'lucide-react';
+import CustomSelect from './CustomSelect';
 
 export default function SettingsView({
   chefs,
@@ -7,6 +9,11 @@ export default function SettingsView({
   orderCount,
   onResetDemoData,
 }) {
+  const chefOptions = useMemo(
+    () => chefs.map((chef) => ({ value: chef.id, label: chef.name })),
+    [chefs]
+  );
+
   return (
     <section aria-label="Application settings">
       <div className="section-header">
@@ -40,18 +47,13 @@ export default function SettingsView({
                   Used for &ldquo;My Orders&rdquo; and header greeting
                 </div>
               </div>
-              <select
-                className="setting-select"
+              <CustomSelect
                 value={currentChefId}
-                onChange={(e) => onChangeChef(e.target.value)}
-                aria-label="Select active chef"
-              >
-                {chefs.map((chef) => (
-                  <option key={chef.id} value={chef.id}>
-                    {chef.name}
-                  </option>
-                ))}
-              </select>
+                options={chefOptions}
+                onChange={onChangeChef}
+                ariaLabel="Select active chef"
+                align="right"
+              />
             </div>
           </div>
         </div>
