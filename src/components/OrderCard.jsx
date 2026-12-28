@@ -5,10 +5,18 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  CloudOff,
+  CloudRain,
   GripVertical,
   Pencil,
+  RefreshCw,
+  Sun,
   Trash2,
 } from 'lucide-react';
+import {
+  formatEventDateShort,
+  RAIN_WARNING_THRESHOLD,
+} from '../services/weatherService';
 import {
   formatDeadline,
   isDeadlineSoon,
@@ -29,6 +37,8 @@ const STATUS_META = {
 function OrderCard({
   order,
   chef,
+  now,
+  weather = null,
   onEdit,
   onDelete,
   onMoveStatus,
@@ -36,10 +46,20 @@ function OrderCard({
   isDragging = false,
   isOverlay = false,
 }) {
-  const overdue = isOrderOverdue(order);
-  const dueSoon = !overdue && isDeadlineSoon(order, 24);
+  const overdue = isOrderOverdue(order, now);
+  const dueSoon = !overdue && isDeadlineSoon(order, 24, now);
   const isServed = order.status === 'served';
   const statusMeta = STATUS_META[order.status] || STATUS_META.todo;
+  const showWeather = Boolean(order.isOutdoorEvent && order.eventDate && !isServed);
+  const eventForecast =
+    showWeather && weather?.forecastByDate
+      ? weather.forecastByDate[order.eventDate] || null
+      : null;
+  const eventLabel = showWeather ? formatEventDateShort(order.eventDate) : '';
+  const hasRainWarning =
+    eventForecast !== null &&
+    typeof eventForecast.rainProb === 'number' &&
+    eventForecast.rainProb >= RAIN_WARNING_THRESHOLD;
 
   const deadlineClass = isServed
     ? 'served'
@@ -113,6 +133,66 @@ function OrderCard({
         <p className="order-description">{order.description}</p>
       </div>
 
+      {showWeather && (
+        <div
+          className={`weather-ticket-strip ${
+            weather?.error
+              ? 'error'
+              : hasRainWarning
+              ? 'warning'
+              : eventForecast && typeof eventForecast.rainProb === 'number'
+              ? 'clear'
+              : ''
+          }`}
+          role={hasRainWarning ? 'alert' : undefined}
+        >
+          <span className="weather-ticket-strip-content">
+            {weather?.loading && !weather?.forecastByDate ? (
+              <>
+                <CloudRain size={13} aria-hidden="true" />
+                <span>Checking rain for {eventLabel}&hellip;</span>
+              </>
+            ) : weather?.error ? (
+              <>
+                <CloudOff size={13} aria-hidden="true" />
+                <span>Weather unavailable</span>
+              </>
+            ) : !eventForecast || typeof eventForecast.rainProb !== 'number' ? (
+              <>
+                <Clock size={13} aria-hidden="true" />
+                <span>{eventLabel}: forecast not available yet</span>
+              </>
+            ) : hasRainWarning ? (
+              <>
+                <CloudRain size={13} aria-hidden="true" />
+                <span>
+                  {eventLabel}: {eventForecast.rainProb}% rain &mdash; plan indoor backup
+                </span>
+              </>
+            ) : (
+              <>
+                <Sun size={13} aria-hidden="true" />
+                <span>
+                  {eventLabel}: {eventForecast.rainProb}% rain chance
+                </span>
+              </>
+            )}
+          </span>
+
+          {weather?.error && weather?.retry && !isOverlay && (
+            <button
+              type="button"
+              className="weather-retry-btn"
+              onClick={weather.retry}
+              aria-label={`Retry weather forecast for ${order.title}`}
+            >
+              <RefreshCw size={10} aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="ticket-perforation" aria-hidden="true">
         <span className="ticket-notch left" />
         <hr className="order-ticket-divider" />
@@ -140,7 +220,7 @@ function OrderCard({
           ) : (
             <Clock size={13} aria-hidden="true" />
           )}
-          <span>{isServed ? 'Served' : formatDeadline(order.deadline)}</span>
+          <span>{isServed ? 'Served' : formatDeadline(order.deadline, now)}</span>
         </div>
       </div>
 

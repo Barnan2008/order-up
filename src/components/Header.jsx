@@ -13,6 +13,7 @@ const VIEW_LABELS = {
 export default function Header({
   activeView,
   currentChef,
+  now,
   searchQuery,
   onSearchChange,
   onOpenMobileMenu,
@@ -44,8 +45,9 @@ export default function Header({
     };
   }, [notifOpen]);
 
-  const greeting = getGreeting();
-  const formattedDate = formatHeaderDate();
+  const nowDate = new Date(now);
+  const greeting = getGreeting(nowDate);
+  const formattedDate = formatHeaderDate(nowDate);
 
   return (
     <header className="topbar">
@@ -132,7 +134,7 @@ export default function Header({
                         {alert.title}
                       </span>
                       <span className="notification-item-meta">
-                        {alert.label} &middot; {formatDeadline(alert.deadline)}
+                        {alert.label} &middot; {formatDeadline(alert.deadline, now)}
                       </span>
                     </div>
                   ))}

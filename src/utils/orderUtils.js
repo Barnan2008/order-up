@@ -1,20 +1,20 @@
 import { isDeadlineSoon, isOrderOverdue } from './dateUtils';
 
-export function computeOrderStats(orders) {
+export function computeOrderStats(orders, nowMs = Date.now()) {
   const total = orders.length;
   const todo = orders.filter((o) => o.status === 'todo').length;
   const inProgress = orders.filter((o) => o.status === 'in-progress').length;
   const served = orders.filter((o) => o.status === 'served').length;
-  const overdue = orders.filter(isOrderOverdue).length;
+  const overdue = orders.filter((o) => isOrderOverdue(o, nowMs)).length;
   const completionRate = total > 0 ? Math.round((served / total) * 100) : 0;
 
   return { total, todo, inProgress, served, overdue, completionRate };
 }
 
-export function getKitchenStatus(orders) {
-  const overdueCount = orders.filter(isOrderOverdue).length;
+export function getKitchenStatus(orders, nowMs = Date.now()) {
+  const overdueCount = orders.filter((o) => isOrderOverdue(o, nowMs)).length;
   const dueSoonHigh = orders.filter(
-    (o) => o.priority === 'HIGH' && isDeadlineSoon(o, 24)
+    (o) => o.priority === 'HIGH' && isDeadlineSoon(o, 24, nowMs)
   ).length;
 
   if (overdueCount > 0) {
@@ -72,13 +72,13 @@ export function computeChefStats(chefs, orders) {
   });
 }
 
-export function computeKitchenInsights(orders, chefs) {
+export function computeKitchenInsights(orders, chefs, nowMs = Date.now()) {
   const insights = [];
-  const stats = computeOrderStats(orders);
+  const stats = computeOrderStats(orders, nowMs);
   const highPriorityWaiting = orders.filter(
     (o) => o.priority === 'HIGH' && o.status === 'todo'
   ).length;
-  const dueSoonCount = orders.filter((o) => isDeadlineSoon(o, 36)).length;
+  const dueSoonCount = orders.filter((o) => isDeadlineSoon(o, 36, nowMs)).length;
   const chefStats = computeChefStats(chefs, orders);
   const busiestChef = [...chefStats].sort((a, b) => b.active - a.active)[0];
 
@@ -135,25 +135,25 @@ export function computeKitchenInsights(orders, chefs) {
   return insights.slice(0, 4);
 }
 
-export function matchesDeadlineFilter(order, deadlineFilter) {
+export function matchesDeadlineFilter(order, deadlineFilter, nowMs = Date.now()) {
   if (!deadlineFilter || deadlineFilter === 'all') return true;
   if (!order.deadline) return false;
 
   const deadlineDate = new Date(order.deadline);
   if (Number.isNaN(deadlineDate.getTime())) return false;
 
-  const now = new Date();
+  const now = new Date(nowMs);
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
 
   if (deadlineFilter === 'overdue') {
-    return isOrderOverdue(order);
+    return isOrderOverdue(order, nowMs);
   }
   if (deadlineFilter === 'today') {
     return deadlineDate >= startOfToday && deadlineDate < endOfToday;
   }
   if (deadlineFilter === 'soon') {
-    return isDeadlineSoon(order, 48);
+    return isDeadlineSoon(order, 48, nowMs);
   }
   if (deadlineFilter === 'upcoming') {
     return deadlineDate >= endOfToday && order.status !== 'served';
@@ -165,7 +165,8 @@ export function matchesDeadlineFilter(order, deadlineFilter) {
 export function filterOrders(
   orders,
   { searchQuery = '', priority = 'all', chefId = 'all', deadline = 'all', status = 'all' },
-  chefsById = {}
+  chefsById = {},
+  nowMs = Date.now()
 ) {
   const query = searchQuery.trim().toLowerCase();
 
@@ -173,7 +174,7 @@ export function filterOrders(
     if (priority !== 'all' && order.priority !== priority) return false;
     if (chefId !== 'all' && order.chefId !== chefId) return false;
     if (status !== 'all' && order.status !== status) return false;
-    if (!matchesDeadlineFilter(order, deadline)) return false;
+    if (!matchesDeadlineFilter(order, deadline, nowMs)) return false;
 
     if (query) {
       const chefName = chefsById[order.chefId]?.name?.toLowerCase() || '';

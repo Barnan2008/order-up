@@ -1,26 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 function readStoredValue(key, initialValue, validate) {
+  const getFallback = () =>
+    typeof initialValue === 'function' ? initialValue() : initialValue;
+
   if (typeof window === 'undefined' || !window.localStorage) {
-    return typeof initialValue === 'function' ? initialValue() : initialValue;
+    return getFallback();
   }
 
   try {
     const raw = window.localStorage.getItem(key);
     if (raw === null) {
-      return typeof initialValue === 'function' ? initialValue() : initialValue;
+      return getFallback();
     }
 
     const parsed = JSON.parse(raw);
     if (validate && !validate(parsed)) {
       console.warn(`[useLocalStorage] Invalid shape for "${key}". Using fallback.`);
-      return typeof initialValue === 'function' ? initialValue() : initialValue;
+      return getFallback();
     }
 
     return parsed;
   } catch (error) {
     console.warn(`[useLocalStorage] Failed to parse "${key}". Using fallback.`, error);
-    return typeof initialValue === 'function' ? initialValue() : initialValue;
+    return getFallback();
   }
 }
 
@@ -28,7 +31,6 @@ export default function useLocalStorage(key, initialValue, options = {}) {
   const { validate } = options;
   const validateRef = useRef(validate);
   const initialValueRef = useRef(initialValue);
-  const isFirstWriteRef = useRef(true);
 
   useEffect(() => {
     validateRef.current = validate;
@@ -38,17 +40,16 @@ export default function useLocalStorage(key, initialValue, options = {}) {
     readStoredValue(key, initialValue, validate)
   );
 
-  // Persist updates without a redundant write on initial mount
+  // Saves sample/fallback data on first load (so deadlines never reset on refresh),
+  // while skipping redundant writes when identical valid data is already stored.
   useEffect(() => {
     if (typeof window === 'undefined' || !window.localStorage) return;
 
-    if (isFirstWriteRef.current) {
-      isFirstWriteRef.current = false;
-      return;
-    }
-
     try {
-      window.localStorage.setItem(key, JSON.stringify(storedValue));
+      const serialized = JSON.stringify(storedValue);
+      if (window.localStorage.getItem(key) !== serialized) {
+        window.localStorage.setItem(key, serialized);
+      }
     } catch (error) {
       console.warn(`[useLocalStorage] Failed to save "${key}".`, error);
     }

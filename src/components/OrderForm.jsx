@@ -30,6 +30,8 @@ export default function OrderForm({
           deadline: toDateTimeLocalValue(initialOrder.deadline),
           priority: initialOrder.priority || 'MEDIUM',
           status: initialOrder.status || 'todo',
+          isOutdoorEvent: Boolean(initialOrder.isOutdoorEvent),
+          eventDate: initialOrder.eventDate || '',
         }
       : {
           title: '',
@@ -38,6 +40,8 @@ export default function OrderForm({
           deadline: toDateTimeLocalValue(),
           priority: 'MEDIUM',
           status: defaultStatus || 'todo',
+          isOutdoorEvent: false,
+          eventDate: '',
         }
   );
   const [errors, setErrors] = useState({});
@@ -90,6 +94,7 @@ export default function OrderForm({
       deadline: true,
       priority: true,
       status: true,
+      eventDate: true,
     });
 
     if (hasValidationErrors(validationErrors)) {
@@ -108,6 +113,8 @@ export default function OrderForm({
         deadline: parsedDate.toISOString(),
         priority: values.priority,
         status: values.status,
+        isOutdoorEvent: Boolean(values.isOutdoorEvent),
+        eventDate: values.isOutdoorEvent ? values.eventDate : null,
       });
     } finally {
       submittingRef.current = false;
@@ -306,6 +313,65 @@ export default function OrderForm({
                 </span>
               )}
             </div>
+          </div>
+
+          <div className="outdoor-section">
+            <label htmlFor="order-outdoor" className="outdoor-checkbox-label">
+              <input
+                id="order-outdoor"
+                type="checkbox"
+                className="outdoor-checkbox"
+                checked={values.isOutdoorEvent}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  const nextValues = {
+                    ...values,
+                    isOutdoorEvent: checked,
+                    eventDate: checked ? values.eventDate : '',
+                  };
+                  setValues(nextValues);
+                  if (!checked) {
+                    setErrors((prev) => ({ ...prev, eventDate: undefined }));
+                  }
+                }}
+              />
+              <span>Outdoor event (check rain forecast for VIT Vellore)</span>
+            </label>
+
+            {values.isOutdoorEvent && (
+              <div className="form-field">
+                <label htmlFor="order-event-date" className="form-label">
+                  Event Date <span className="required-mark">*</span>
+                </label>
+                <input
+                  id="order-event-date"
+                  type="date"
+                  className={`form-control ${
+                    errors.eventDate ? 'has-error' : ''
+                  }`}
+                  value={values.eventDate}
+                  onChange={(e) => updateField('eventDate', e.target.value)}
+                  onBlur={() => handleBlur('eventDate')}
+                  aria-invalid={Boolean(errors.eventDate)}
+                  aria-describedby={
+                    errors.eventDate ? 'order-event-date-error' : 'order-event-date-help'
+                  }
+                />
+                <span id="order-event-date-help" className="outdoor-helper-text">
+                  Separate from the task deadline. Rain warning triggers at 50% or higher.
+                </span>
+                {errors.eventDate && (
+                  <span
+                    id="order-event-date-error"
+                    className="form-error"
+                    role="alert"
+                  >
+                    <AlertCircle size={13} aria-hidden="true" />
+                    {errors.eventDate}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="modal-actions">

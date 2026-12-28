@@ -10,6 +10,7 @@ const STATUS_LABELS = {
 export default function AllOrdersView({
   orders,
   chefsById,
+  now,
   onResetSearch,
   hasSearch,
   onEditOrder,
@@ -57,7 +58,7 @@ export default function AllOrdersView({
             ) : (
               orders.map((order) => {
                 const chef = chefsById[order.chefId];
-                const overdue = isOrderOverdue(order);
+                const overdue = isOrderOverdue(order, now);
                 const isServed = order.status === 'served';
 
                 return (
@@ -116,7 +117,7 @@ export default function AllOrdersView({
                           <Clock size={13} aria-hidden="true" />
                         )}
                         <span>
-                          {isServed ? 'Served' : formatDeadline(order.deadline)}
+                          {isServed ? 'Served' : formatDeadline(order.deadline, now)}
                         </span>
                         {overdue && (
                           <span className="overdue-badge" style={{ marginLeft: 4 }}>

@@ -12,6 +12,7 @@ import Sidebar from './components/Sidebar';
 import SummaryCards from './components/SummaryCards';
 import Toast from './components/Toast';
 import useOrders from './hooks/useOrders';
+import useWeather from './hooks/useWeather';
 import { filterOrders } from './utils/orderUtils';
 
 const DEFAULT_FILTERS = {
@@ -29,6 +30,7 @@ const STATUS_LABELS = {
 
 export default function App() {
   const {
+    now,
     orders,
     chefs,
     chefsById,
@@ -66,6 +68,17 @@ export default function App() {
 
   const [orderToDelete, setOrderToDelete] = useState(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+
+  const hasOutdoorOrders = useMemo(
+    () =>
+      orders.some(
+        (order) =>
+          Boolean(order.isOutdoorEvent && order.eventDate && order.status !== 'served')
+      ),
+    [orders]
+  );
+
+  const weather = useWeather({ enabled: hasOutdoorOrders });
 
   // Clean up any pending toast timers on unmount to prevent memory leaks
   useEffect(() => {
@@ -119,8 +132,8 @@ export default function App() {
     filters.status !== 'all';
 
   const visibleBoardOrders = useMemo(
-    () => filterOrders(orders, { ...filters, searchQuery }, chefsById),
-    [orders, filters, searchQuery, chefsById]
+    () => filterOrders(orders, { ...filters, searchQuery }, chefsById, now),
+    [orders, filters, searchQuery, chefsById, now]
   );
 
   const myOrders = useMemo(
@@ -128,9 +141,10 @@ export default function App() {
       filterOrders(
         orders,
         { ...filters, chefId: currentChef.id, searchQuery },
-        chefsById
+        chefsById,
+        now
       ),
-    [orders, filters, currentChef.id, searchQuery, chefsById]
+    [orders, filters, currentChef.id, searchQuery, chefsById, now]
   );
 
   const myTotalCount = useMemo(
@@ -273,6 +287,7 @@ export default function App() {
         <Header
           activeView={activeView}
           currentChef={currentChef}
+          now={now}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
@@ -307,6 +322,8 @@ export default function App() {
               <OrderBoard
                 orders={visibleBoardOrders}
                 chefsById={chefsById}
+                now={now}
+                weather={weather}
                 activeChefFilterName={activeChefFilterName}
                 onClearChefFilter={() => updateFilter('chefId', 'all')}
                 hasActiveFilters={hasActiveFilters}
@@ -341,6 +358,7 @@ export default function App() {
               <AllOrdersView
                 orders={visibleBoardOrders}
                 chefsById={chefsById}
+                now={now}
                 hasSearch={hasActiveFilters}
                 onResetSearch={clearAllFilters}
                 onEditOrder={openEditModal}
@@ -367,6 +385,8 @@ export default function App() {
               <OrderBoard
                 orders={myOrders}
                 chefsById={chefsById}
+                now={now}
+                weather={weather}
                 activeChefFilterName={`${currentChef.name} (My Orders)`}
                 onClearChefFilter={() => setActiveView('dashboard')}
                 hasActiveFilters={hasMyOrdersActiveFilters}

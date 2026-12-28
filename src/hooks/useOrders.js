@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { INITIAL_CHEFS, INITIAL_ORDERS } from '../data/initialData';
 import { isDeadlineSoon, isOrderOverdue } from '../utils/dateUtils';
@@ -87,6 +87,28 @@ export default function useOrders() {
     { validate: isValidPreferences }
   );
 
+  // Tick once per minute (and immediately when returning to the tab) so
+  // overdue, due-soon, stats, alerts, and memoised cards stay live.
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setNow(Date.now());
+    }, 60_000);
+
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        setNow(Date.now());
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   const chefsById = useMemo(
     () =>
       chefs.reduce((acc, chef) => {
@@ -98,21 +120,21 @@ export default function useOrders() {
 
   const currentChef = chefsById[preferences.currentChefId] || chefs[0];
 
-  const stats = useMemo(() => computeOrderStats(orders), [orders]);
-  const kitchenStatus = useMemo(() => getKitchenStatus(orders), [orders]);
+  const stats = useMemo(() => computeOrderStats(orders, now), [orders, now]);
+  const kitchenStatus = useMemo(() => getKitchenStatus(orders, now), [orders, now]);
   const chefStats = useMemo(
     () => computeChefStats(chefs, orders),
     [chefs, orders]
   );
   const insights = useMemo(
-    () => computeKitchenInsights(orders, chefs),
-    [orders, chefs]
+    () => computeKitchenInsights(orders, chefs, now),
+    [orders, chefs, now]
   );
 
   const alerts = useMemo(() => {
     const urgent = [];
     orders.forEach((order) => {
-      if (isOrderOverdue(order)) {
+      if (isOrderOverdue(order, now)) {
         urgent.push({
           id: `overdue-${order.id}`,
           title: order.title,
@@ -120,7 +142,7 @@ export default function useOrders() {
           deadline: order.deadline,
           type: 'danger',
         });
-      } else if (order.priority === 'HIGH' && isDeadlineSoon(order, 24)) {
+      } else if (order.priority === 'HIGH' && isDeadlineSoon(order, 24, now)) {
         urgent.push({
           id: `soon-${order.id}`,
           title: order.title,
@@ -131,7 +153,7 @@ export default function useOrders() {
       }
     });
     return urgent;
-  }, [orders]);
+  }, [orders, now]);
 
   const createOrder = useCallback(
     (payload) => {
@@ -221,6 +243,7 @@ export default function useOrders() {
   }, [setChefs, setOrders, setPreferences]);
 
   return {
+    now,
     orders,
     chefs,
     chefsById,

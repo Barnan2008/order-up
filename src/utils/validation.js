@@ -37,6 +37,14 @@ export function validateOrderForm(values, { isEditing = false } = {}) {
     }
   }
 
+  if (values.isOutdoorEvent) {
+    if (!values.eventDate || !String(values.eventDate).trim()) {
+      errors.eventDate = 'Event date is required for outdoor events.';
+    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(values.eventDate)) {
+      errors.eventDate = 'Please select a valid event date.';
+    }
+  }
+
   return errors;
 }
 

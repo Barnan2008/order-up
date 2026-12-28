@@ -27,7 +27,7 @@ const EMPTY_STATE_CONFIG = {
   },
 };
 
-function SortableOrderCard({ order, chef, onEdit, onDelete, onMoveStatus }) {
+function SortableOrderCard({ order, chef, now, weather, onEdit, onDelete, onMoveStatus }) {
   const {
     attributes,
     listeners,
@@ -50,6 +50,8 @@ function SortableOrderCard({ order, chef, onEdit, onDelete, onMoveStatus }) {
       <OrderCard
         order={order}
         chef={chef}
+        now={now}
+        weather={weather}
         onEdit={onEdit}
         onDelete={onDelete}
         onMoveStatus={onMoveStatus}
@@ -64,6 +66,8 @@ function OrderColumn({
   column,
   orders,
   chefsById,
+  now,
+  weather = null,
   onAddOrder,
   onEditOrder,
   onDeleteOrder,
@@ -136,6 +140,8 @@ function OrderColumn({
                 key={order.id}
                 order={order}
                 chef={chefsById[order.chefId]}
+                now={now}
+                weather={weather}
                 onEdit={onEditOrder}
                 onDelete={onDeleteOrder}
                 onMoveStatus={onMoveStatus}

@@ -21,6 +21,8 @@ const COLUMN_IDS = new Set(ORDER_COLUMNS.map((c) => c.id));
 export default function OrderBoard({
   orders,
   chefsById,
+  now,
+  weather = null,
   onAddOrder,
   onEditOrder,
   onDeleteOrder,
@@ -182,6 +184,8 @@ export default function OrderBoard({
                 column={column}
                 orders={ordersByStatus[column.id]}
                 chefsById={chefsById}
+                now={now}
+                weather={weather}
                 onAddOrder={onAddOrder}
                 onEditOrder={onEditOrder}
                 onDeleteOrder={onDeleteOrder}
@@ -197,6 +201,8 @@ export default function OrderBoard({
                   <OrderCard
                     order={activeOrder}
                     chef={chefsById[activeOrder.chefId]}
+                    now={now}
+                    weather={weather}
                     isOverlay
                   />
                 ) : null}

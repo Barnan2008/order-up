@@ -14,27 +14,27 @@ export function formatHeaderDate(date = new Date()) {
   });
 }
 
-export function isOrderOverdue(order) {
+export function isOrderOverdue(order, nowMs = Date.now()) {
   if (!order || order.status === 'served' || !order.deadline) return false;
   const deadline = new Date(order.deadline);
   if (Number.isNaN(deadline.getTime())) return false;
-  return deadline.getTime() < Date.now();
+  return deadline.getTime() < nowMs;
 }
 
-export function isDeadlineSoon(order, withinHours = 36) {
+export function isDeadlineSoon(order, withinHours = 36, nowMs = Date.now()) {
   if (!order || order.status === 'served' || !order.deadline) return false;
   const deadline = new Date(order.deadline);
   if (Number.isNaN(deadline.getTime())) return false;
-  const diffMs = deadline.getTime() - Date.now();
+  const diffMs = deadline.getTime() - nowMs;
   return diffMs >= 0 && diffMs <= withinHours * 60 * 60 * 1000;
 }
 
-export function formatDeadline(isoString) {
+export function formatDeadline(isoString, nowMs = Date.now()) {
   if (!isoString) return 'No deadline';
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return 'Invalid date';
 
-  const now = new Date();
+  const now = new Date(nowMs);
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfTarget = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const diffDays = Math.round((startOfTarget - startOfToday) / (1000 * 60 * 60 * 24));
