@@ -3,6 +3,7 @@ import AllOrdersView from './components/AllOrdersView';
 import ChefForm from './components/ChefForm';
 import ChefSummary from './components/ChefSummary';
 import ConfirmModal from './components/ConfirmModal';
+import DeleteChefModal from './components/DeleteChefModal';
 import FilterBar from './components/FilterBar';
 import Header from './components/Header';
 import KitchenInsights from './components/KitchenInsights';
@@ -48,6 +49,7 @@ export default function App() {
     moveOrder,
     createChef,
     updateChef,
+    deleteChef,
     setCurrentChefId,
     toggleSidebarCollapsed,
     loadSampleData,
@@ -79,6 +81,7 @@ export default function App() {
     mode: 'create',
     initialChef: null,
   });
+  const [chefToDelete, setChefToDelete] = useState(null);
 
   const hasOutdoorOrders = useMemo(
     () =>
@@ -247,6 +250,36 @@ export default function App() {
       }
     },
     [orderModal, updateOrder, createOrder, closeOrderModal, showToast]
+  );
+
+  const handleConfirmDeleteChef = useCallback(
+    (chefId, reassignToId) => {
+      const targetChef = chefsById[chefId];
+      const result = deleteChef(chefId, reassignToId);
+      if (!result.ok) {
+        showToast(result.reason, 'warning');
+        return;
+      }
+
+      if (filters.chefId === chefId) {
+        updateFilter('chefId', 'all');
+      }
+
+      setChefToDelete(null);
+
+      if (result.reassignedCount > 0 && reassignToId) {
+        const nextName = chefsById[reassignToId]?.name || 'another chef';
+        showToast(
+          `Deleted Chef ${targetChef?.name || ''} and reassigned ${result.reassignedCount} ${
+            result.reassignedCount === 1 ? 'order' : 'orders'
+          } to ${nextName}.`,
+          'success'
+        );
+      } else {
+        showToast(`Deleted Chef ${targetChef?.name || ''}.`, 'warning');
+      }
+    },
+    [chefsById, deleteChef, filters.chefId, updateFilter, showToast]
   );
 
   const handleConfirmDelete = useCallback(() => {
@@ -496,6 +529,7 @@ export default function App() {
                 onFilterByChef={handleFilterByChef}
                 onAddChef={openCreateChefModal}
                 onEditChef={openEditChefModal}
+                onDeleteChef={setChefToDelete}
               />
             </div>
           )}
@@ -546,6 +580,25 @@ export default function App() {
           existingChefs={chefs}
           onSubmit={handleChefSubmit}
           onClose={closeChefModal}
+        />
+      )}
+
+      {chefToDelete && (
+        <DeleteChefModal
+          key={chefToDelete.id}
+          chef={chefToDelete}
+          orderCount={
+            orders.filter((o) => o.chefId === chefToDelete.id).length
+          }
+          servedCount={
+            orders.filter(
+              (o) => o.chefId === chefToDelete.id && o.status === 'served'
+            ).length
+          }
+          otherChefs={chefs.filter((c) => c.id !== chefToDelete.id)}
+          onConfirmDelete={handleConfirmDeleteChef}
+          onCancel={() => setChefToDelete(null)}
+          onAddAnotherChef={openCreateChefModal}
         />
       )}
 

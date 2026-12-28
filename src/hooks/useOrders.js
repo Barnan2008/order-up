@@ -379,6 +379,51 @@ export default function useOrders() {
     [setChefs]
   );
 
+  const deleteChef = useCallback(
+    (chefId, reassignToChefId = null) => {
+      const assignedCount = orders.filter((o) => o.chefId === chefId).length;
+      const remainingChefs = chefs.filter((c) => c.id !== chefId);
+
+      if (assignedCount > 0) {
+        const isValidTarget =
+          Boolean(reassignToChefId) &&
+          reassignToChefId !== chefId &&
+          remainingChefs.some((c) => c.id === reassignToChefId);
+
+        if (!isValidTarget) {
+          return {
+            ok: false,
+            reason:
+              remainingChefs.length === 0
+                ? 'Cannot delete the only chef while orders are assigned.'
+                : 'Please choose another chef to reassign orders to.',
+          };
+        }
+
+        setOrders((prev) =>
+          prev.map((order) =>
+            order.chefId === chefId
+              ? { ...order, chefId: reassignToChefId }
+              : order
+          )
+        );
+      }
+
+      setChefs(remainingChefs);
+      setPreferences((prev) => {
+        if (prev.currentChefId !== chefId) return prev;
+        const nextChefId =
+          reassignToChefId && remainingChefs.some((c) => c.id === reassignToChefId)
+            ? reassignToChefId
+            : remainingChefs[0]?.id || null;
+        return { ...prev, currentChefId: nextChefId };
+      });
+
+      return { ok: true, reassignedCount: assignedCount };
+    },
+    [orders, chefs, setOrders, setChefs, setPreferences]
+  );
+
   const loadSampleData = useCallback(() => {
     const sampleOrders = createSampleOrders();
     setChefs(INITIAL_CHEFS);
@@ -418,6 +463,7 @@ export default function useOrders() {
     moveOrder,
     createChef,
     updateChef,
+    deleteChef,
     setCurrentChefId,
     toggleSidebarCollapsed,
     loadSampleData,

@@ -1,4 +1,4 @@
-import { Filter, Pencil, Plus, Users } from 'lucide-react';
+import { Filter, Pencil, Plus, Trash2, Users } from 'lucide-react';
 
 export default function ChefSummary({
   chefStats,
@@ -6,6 +6,7 @@ export default function ChefSummary({
   onFilterByChef,
   onAddChef,
   onEditChef,
+  onDeleteChef,
 }) {
   return (
     <section aria-label="Chef workload and performance">
@@ -94,6 +95,15 @@ export default function ChefSummary({
                     title={`Edit ${chef.name}`}
                   >
                     <Pencil size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    className="card-icon-btn danger"
+                    onClick={() => onDeleteChef(chef)}
+                    aria-label={`Delete chef ${chef.name}`}
+                    title={`Delete ${chef.name}`}
+                  >
+                    <Trash2 size={13} />
                   </button>
                 </div>
               </div>
