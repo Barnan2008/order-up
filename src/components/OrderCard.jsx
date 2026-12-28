@@ -56,7 +56,14 @@ function OrderCard({
       ? weather.forecastByDate[order.eventDate] || null
       : null;
   const eventLabel = showWeather ? formatEventDateShort(order.eventDate) : '';
+  const todayIso = (() => {
+    const d = new Date(now);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  })();
+  const isEventPast = showWeather && order.eventDate < todayIso;
   const hasRainWarning =
+    !isEventPast &&
     eventForecast !== null &&
     typeof eventForecast.rainProb === 'number' &&
     eventForecast.rainProb >= RAIN_WARNING_THRESHOLD;
@@ -136,7 +143,9 @@ function OrderCard({
       {showWeather && (
         <div
           className={`weather-ticket-strip ${
-            weather?.error
+            isEventPast
+              ? ''
+              : weather?.error
               ? 'error'
               : hasRainWarning
               ? 'warning'
@@ -147,7 +156,12 @@ function OrderCard({
           role={hasRainWarning ? 'alert' : undefined}
         >
           <span className="weather-ticket-strip-content">
-            {weather?.loading && !weather?.forecastByDate ? (
+            {isEventPast ? (
+              <>
+                <Clock size={13} aria-hidden="true" />
+                <span>{eventLabel}: event date has passed</span>
+              </>
+            ) : weather?.loading && !weather?.forecastByDate ? (
               <>
                 <CloudRain size={13} aria-hidden="true" />
                 <span>Checking rain for {eventLabel}&hellip;</span>
@@ -179,7 +193,7 @@ function OrderCard({
             )}
           </span>
 
-          {weather?.error && weather?.retry && !isOverlay && (
+          {!isEventPast && weather?.error && weather?.retry && !isOverlay && (
             <button
               type="button"
               className="weather-retry-btn"

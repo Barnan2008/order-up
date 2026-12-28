@@ -86,10 +86,6 @@ Typography: **Space Grotesk** (headings, ticket IDs, metrics) and **Inter** (UI 
   <img src="./docs/mobile-view.png" alt="ORDER UP Mobile Responsive Layout" width="240" />
 </p>
 
-### Optional Additional Screenshot Placeholders
-- `docs/outdoor-rain-warning.png` — *(placeholder: ticket showing a live ≥ 50% rain warning or "forecast not available yet" state)*
-- `docs/add-chef-modal.png` — *(placeholder: Add / Edit Chef modal)*
-
 ---
 
 ## Project Structure
@@ -140,7 +136,7 @@ src/
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ (tested on Node `v26.13.0`)
+- Node.js 20.19+ or 22.12+ (tested on Node `v26.13.0`)
 - npm 9+
 
 ### Installation
