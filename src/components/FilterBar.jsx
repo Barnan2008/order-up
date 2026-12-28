@@ -1,5 +1,27 @@
+import { useMemo } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { ORDER_COLUMNS } from '../data/initialData';
+import CustomSelect from './CustomSelect';
+
+const PRIORITY_OPTIONS = [
+  { value: 'all', label: 'All Priorities' },
+  { value: 'HIGH', label: 'High Priority' },
+  { value: 'MEDIUM', label: 'Medium Priority' },
+  { value: 'LOW', label: 'Low Priority' },
+];
+
+const DEADLINE_OPTIONS = [
+  { value: 'all', label: 'Any Deadline' },
+  { value: 'overdue', label: 'Overdue Only' },
+  { value: 'today', label: 'Due Today' },
+  { value: 'soon', label: 'Due in 48 Hours' },
+  { value: 'upcoming', label: 'Upcoming' },
+];
+
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'All Statuses' },
+  ...ORDER_COLUMNS.map((col) => ({ value: col.id, label: col.title })),
+];
 
 export default function FilterBar({
   filters,
@@ -11,6 +33,14 @@ export default function FilterBar({
   onClearAll,
   hideChefFilter = false,
 }) {
+  const chefOptions = useMemo(
+    () => [
+      { value: 'all', label: 'All Chefs' },
+      ...chefs.map((chef) => ({ value: chef.id, label: `Chef ${chef.name}` })),
+    ],
+    [chefs]
+  );
+
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
     filters.priority !== 'all' ||
@@ -26,60 +56,39 @@ export default function FilterBar({
           <span>Filters</span>
         </span>
 
-        <select
-          className={`filter-select ${filters.priority !== 'all' ? 'is-active' : ''}`}
+        <CustomSelect
           value={filters.priority}
-          onChange={(e) => onChangeFilter('priority', e.target.value)}
-          aria-label="Filter by priority"
-        >
-          <option value="all">All Priorities</option>
-          <option value="HIGH">High Priority</option>
-          <option value="MEDIUM">Medium Priority</option>
-          <option value="LOW">Low Priority</option>
-        </select>
+          options={PRIORITY_OPTIONS}
+          onChange={(val) => onChangeFilter('priority', val)}
+          ariaLabel="Filter by priority"
+          isActive={filters.priority !== 'all'}
+        />
 
         {!hideChefFilter && (
-          <select
-            className={`filter-select ${filters.chefId !== 'all' ? 'is-active' : ''}`}
+          <CustomSelect
             value={filters.chefId}
-            onChange={(e) => onChangeFilter('chefId', e.target.value)}
-            aria-label="Filter by chef"
-          >
-            <option value="all">All Chefs</option>
-            {chefs.map((chef) => (
-              <option key={chef.id} value={chef.id}>
-                Chef {chef.name}
-              </option>
-            ))}
-          </select>
+            options={chefOptions}
+            onChange={(val) => onChangeFilter('chefId', val)}
+            ariaLabel="Filter by chef"
+            isActive={filters.chefId !== 'all'}
+          />
         )}
 
-        <select
-          className={`filter-select ${filters.deadline !== 'all' ? 'is-active' : ''}`}
+        <CustomSelect
           value={filters.deadline}
-          onChange={(e) => onChangeFilter('deadline', e.target.value)}
-          aria-label="Filter by deadline"
-        >
-          <option value="all">Any Deadline</option>
-          <option value="overdue">Overdue Only</option>
-          <option value="today">Due Today</option>
-          <option value="soon">Due in 48 Hours</option>
-          <option value="upcoming">Upcoming</option>
-        </select>
+          options={DEADLINE_OPTIONS}
+          onChange={(val) => onChangeFilter('deadline', val)}
+          ariaLabel="Filter by deadline"
+          isActive={filters.deadline !== 'all'}
+        />
 
-        <select
-          className={`filter-select ${filters.status !== 'all' ? 'is-active' : ''}`}
+        <CustomSelect
           value={filters.status}
-          onChange={(e) => onChangeFilter('status', e.target.value)}
-          aria-label="Filter by status"
-        >
-          <option value="all">All Statuses</option>
-          {ORDER_COLUMNS.map((col) => (
-            <option key={col.id} value={col.id}>
-              {col.title}
-            </option>
-          ))}
-        </select>
+          options={STATUS_OPTIONS}
+          onChange={(val) => onChangeFilter('status', val)}
+          ariaLabel="Filter by status"
+          isActive={filters.status !== 'all'}
+        />
       </div>
 
       <div className="filter-bar-right">
@@ -91,7 +100,7 @@ export default function FilterBar({
           <button
             type="button"
             className="btn-secondary"
-            style={{ height: 32, padding: '0 10px', fontSize: 12 }}
+            style={{ height: 34, padding: '0 11px', fontSize: 12 }}
             onClick={onClearAll}
           >
             <RotateCcw size={12} aria-hidden="true" />
