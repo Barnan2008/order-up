@@ -122,12 +122,11 @@ export default function Sidebar({
           {mobileOpen ? (
             <button
               type="button"
-              className="icon-btn"
+              className="sidebar-close-btn"
               onClick={onCloseMobile}
               aria-label="Close navigation menu"
-              style={{ width: 32, height: 32 }}
             >
-              <X size={16} />
+              <X size={18} />
             </button>
           ) : (
             <button
