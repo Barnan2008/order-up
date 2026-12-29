@@ -286,9 +286,11 @@
   }
 
   .toast-container {
-    right: 16px;
-    bottom: 16px;
-    width: calc(100% - 32px);
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 380px;
   }
 }
 

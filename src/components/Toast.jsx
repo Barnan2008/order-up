@@ -15,16 +15,19 @@ export default function Toast({ toasts, onDismiss }) {
         const Icon = TOAST_ICONS[toast.type] || Info;
         return (
           <div key={toast.id} className={`toast ${toast.type || 'info'}`}>
-            <Icon size={16} aria-hidden="true" />
-            <span>{toast.message}</span>
+            <span className="toast-icon" aria-hidden="true">
+              <Icon size={17} strokeWidth={2.3} />
+            </span>
+            <span className="toast-message">{toast.message}</span>
             <button
               type="button"
               className="toast-close"
               onClick={() => onDismiss(toast.id)}
               aria-label="Dismiss notification"
             >
-              <X size={14} />
+              <X size={15} />
             </button>
+            <span className="toast-progress" aria-hidden="true" />
           </div>
         );
       })}

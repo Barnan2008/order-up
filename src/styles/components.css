@@ -1368,55 +1368,149 @@
 
 .toast-container {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 100;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 130;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
-  max-width: 360px;
-  width: calc(100% - 48px);
+  max-width: 460px;
+  width: calc(100% - 32px);
   pointer-events: none;
 }
 
 .toast {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-lg);
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(42, 42, 42, 0.98), rgba(26, 26, 26, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   pointer-events: auto;
-  animation: fadeIn 200ms ease-out;
+  animation: toastSlideDown 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.toast-message {
+  flex: 1;
+  line-height: 1.38;
+}
+
+.toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  transform-origin: left center;
+  animation: toastProgress 3.2s linear forwards;
+}
+
+@keyframes toastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes toastSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .toast.info {
-  border-left: 3px solid var(--accent-orange);
+  border-color: rgba(255, 122, 48, 0.45);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(255, 122, 48, 0.22);
+}
+
+.toast.info .toast-icon {
+  background: var(--accent-orange-soft);
+  color: var(--accent-orange);
+  box-shadow: 0 0 0 1px rgba(255, 122, 48, 0.3);
+}
+
+.toast.info .toast-progress {
+  background: linear-gradient(90deg, var(--accent-orange), var(--accent-gold));
 }
 
 .toast.success {
-  border-left: 3px solid var(--status-success);
+  border-color: rgba(52, 211, 153, 0.48);
+  background: linear-gradient(160deg, rgba(22, 48, 38, 0.98), rgba(24, 28, 26, 0.98));
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(52, 211, 153, 0.24);
+}
+
+.toast.success .toast-icon {
+  background: var(--status-success-soft);
+  color: var(--status-success);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.32);
+}
+
+.toast.success .toast-progress {
+  background: linear-gradient(90deg, #10b981, #6ee7b7);
 }
 
 .toast.warning {
-  border-left: 3px solid var(--accent-gold);
+  border-color: rgba(245, 158, 11, 0.48);
+  background: linear-gradient(160deg, rgba(48, 38, 18, 0.98), rgba(28, 26, 22, 0.98));
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(245, 158, 11, 0.24);
+}
+
+.toast.warning .toast-icon {
+  background: var(--status-warning-soft);
+  color: var(--accent-gold);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.32);
+}
+
+.toast.warning .toast-progress {
+  background: linear-gradient(90deg, #f59e0b, #fde68a);
 }
 
 .toast-close {
   margin-left: auto;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   display: inline-flex;
-  padding: 2px;
-  border-radius: 6px;
+  padding: 5px;
+  border-radius: 8px;
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 
 .toast-close:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* Priority Legend */

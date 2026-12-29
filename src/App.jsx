@@ -84,6 +84,7 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const toastCounter = useRef(0);
   const toastTimersRef = useRef(new Map());
+  const restoredNoticeShownRef = useRef(false);
 
   const [orderModal, setOrderModal] = useState({
     isOpen: false,
@@ -104,7 +105,9 @@ export default function App() {
   });
   const [chefToDelete, setChefToDelete] = useState(null);
   const [chatImportOpen, setChatImportOpen] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcome());
+  const [showWelcome, setShowWelcome] = useState(
+    () => (orders.length === 0 && chefs.length === 0) || !hasSeenWelcome()
+  );
 
   const handleEnterDashboard = useCallback(() => {
     markWelcomeSeen();
@@ -151,6 +154,32 @@ export default function App() {
     }
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
+
+  useEffect(() => {
+    if (restoredNoticeShownRef.current) return undefined;
+
+    const hasSavedData = orders.length > 0 || chefs.length > 0;
+    if (showWelcome || !hasSavedData) {
+      restoredNoticeShownRef.current = true;
+      return undefined;
+    }
+
+    const parts = [];
+    if (orders.length > 0) {
+      parts.push(`${orders.length} ${orders.length === 1 ? 'order' : 'orders'}`);
+    }
+    if (chefs.length > 0) {
+      parts.push(`${chefs.length} ${chefs.length === 1 ? 'chef' : 'chefs'}`);
+    }
+
+    // Delay briefly so React StrictMode's simulated unmount doesn't cancel the dismiss timer
+    const timerId = window.setTimeout(() => {
+      restoredNoticeShownRef.current = true;
+      showToast(`Welcome back! Restored ${parts.join(' and ')}.`, 'success');
+    }, 80);
+
+    return () => window.clearTimeout(timerId);
+  }, [showWelcome, orders.length, chefs.length, showToast]);
 
   const updateFilter = useCallback((key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
