@@ -15,7 +15,10 @@ const TONE_ICONS = {
 
 export default function KitchenInsights({ insights }) {
   return (
-    <section className="panel-card" aria-label="Kitchen intelligence insights">
+    <section
+      className="panel-card insights-panel"
+      aria-label="Kitchen intelligence insights"
+    >
       <div className="panel-header">
         <div className="panel-title-wrap">
           <div className="panel-icon gold" aria-hidden="true">
@@ -28,19 +31,23 @@ export default function KitchenInsights({ insights }) {
             </p>
           </div>
         </div>
-        <span className="phase-badge">Dynamic</span>
+        <span className="insights-live-badge">
+          <span className="insights-live-dot" aria-hidden="true" />
+          Dynamic
+        </span>
       </div>
 
       <div className="insights-list">
         {insights.map((insight) => {
           const Icon = TONE_ICONS[insight.tone] || Sparkles;
+          const toneClass = insight.tone || 'orange';
           return (
-            <div key={insight.id} className="insight-item">
+            <div key={insight.id} className={`insight-item ${toneClass}`}>
               <span
-                className={`insight-item-icon ${insight.tone}`}
+                className={`insight-item-icon ${toneClass}`}
                 aria-hidden="true"
               >
-                <Icon size={14} />
+                <Icon size={15} strokeWidth={2.2} />
               </span>
               <p className="insight-text">
                 {insight.text}
