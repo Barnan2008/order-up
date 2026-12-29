@@ -63,6 +63,14 @@ Typography: **Space Grotesk** (headings, ticket IDs, metrics) and **Inter** (UI 
 
 ## Screenshots
 
+### Welcome Screen (Desktop & Mobile)
+<p align="center">
+  <img src="./docs/welcome-screen.png" alt="ORDER UP Welcome Screen on Desktop" width="680" />
+</p>
+<p align="center">
+  <img src="./docs/welcome-mobile.png" alt="ORDER UP Welcome Screen on Mobile" width="240" />
+</p>
+
 ### Kitchen Dashboard & Order Board (Desktop)
 <p align="center">
   <img src="./docs/dashboard-desktop.png" alt="ORDER UP Kitchen Dashboard and Order Board" width="680" />
@@ -112,7 +120,8 @@ src/
 │   ├── SettingsView.jsx        # Active chef selector, Load Sample Data & Clear All Data
 │   ├── Sidebar.jsx             # Collapsible desktop sidebar + mobile drawer
 │   ├── SummaryCards.jsx        # Dynamic KPI cards & kitchen status indicator
-│   └── Toast.jsx               # Lightweight toast notification stack
+│   ├── Toast.jsx               # Lightweight toast notification stack
+│   └── WelcomeScreen.jsx       # Full-screen kitchen pass welcome screen & flame CTA
 ├── data/
 │   └── initialData.js          # Sample chefs, createSampleOrders() & column definitions
 ├── hooks/
