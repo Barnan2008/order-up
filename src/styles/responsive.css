@@ -62,6 +62,17 @@
     margin-bottom: 12px;
   }
 
+  .sidebar.collapsed .sidebar-brand {
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 4px 14px;
+  }
+
+  .sidebar-close-btn {
+    align-self: center;
+    margin-right: -4px;
+  }
+
   .sidebar-nav {
     gap: 6px;
     min-height: 0;
