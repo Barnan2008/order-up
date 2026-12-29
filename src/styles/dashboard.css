@@ -457,6 +457,16 @@
   box-shadow: 0 0 0 3px var(--accent-orange-soft);
 }
 
+/* Hide browser's native clear icon so only the custom button renders */
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration,
+.search-input::-webkit-search-results-button,
+.search-input::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 .search-clear-btn {
   position: absolute;
   right: 8px;
