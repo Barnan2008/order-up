@@ -14,9 +14,28 @@ import SettingsView from './components/SettingsView';
 import Sidebar from './components/Sidebar';
 import SummaryCards from './components/SummaryCards';
 import Toast from './components/Toast';
+import WelcomeScreen from './components/WelcomeScreen';
 import useOrders from './hooks/useOrders';
 import useWeather from './hooks/useWeather';
 import { filterOrders } from './utils/orderUtils';
+
+const WELCOME_STORAGE_KEY = 'order-up:welcome-seen:v1';
+
+function hasSeenWelcome() {
+  try {
+    return window.localStorage?.getItem(WELCOME_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function markWelcomeSeen() {
+  try {
+    window.localStorage?.setItem(WELCOME_STORAGE_KEY, 'true');
+  } catch {
+    // Ignore when localStorage is unavailable or blocked
+  }
+}
 
 const DEFAULT_FILTERS = {
   priority: 'all',
@@ -85,6 +104,13 @@ export default function App() {
   });
   const [chefToDelete, setChefToDelete] = useState(null);
   const [chatImportOpen, setChatImportOpen] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcome());
+
+  const handleEnterDashboard = useCallback(() => {
+    markWelcomeSeen();
+    setShowWelcome(false);
+    setActiveView('dashboard');
+  }, []);
 
   const hasOutdoorOrders = useMemo(
     () =>
@@ -571,6 +597,7 @@ export default function App() {
                 onAddChef={openCreateChefModal}
                 onLoadSampleData={handleRequestLoadSample}
                 onClearAllData={() => setConfirmClearAllOpen(true)}
+                onViewWelcome={() => setShowWelcome(true)}
               />
             </div>
           )}
@@ -666,6 +693,8 @@ export default function App() {
       />
 
       <Toast toasts={toasts} onDismiss={dismissToast} />
+
+      {showWelcome && <WelcomeScreen onEnter={handleEnterDashboard} />}
     </div>
   );
 }

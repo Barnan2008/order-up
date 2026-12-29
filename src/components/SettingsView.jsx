@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Settings2,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -28,6 +29,7 @@ export default function SettingsView({
   orderCount,
   onLoadSampleData,
   onClearAllData,
+  onViewWelcome,
 }) {
   const chefOptions = useMemo(
     () => chefs.map((chef) => ({ value: chef.id, label: chef.name })),
@@ -114,6 +116,24 @@ export default function SettingsView({
                 <MapPin size={11} aria-hidden="true" />
                 VIT Vellore
               </span>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <div className="setting-row-title">Onboarding Guide</div>
+                <div className="setting-row-desc">
+                  Re-open the intro overview anytime
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ height: 34, padding: '0 12px', fontSize: 12 }}
+                onClick={onViewWelcome}
+              >
+                <Sparkles size={13} aria-hidden="true" />
+                <span>View welcome screen</span>
+              </button>
             </div>
           </div>
         </div>
