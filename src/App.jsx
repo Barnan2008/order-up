@@ -478,11 +478,15 @@ export default function App() {
               <AllOrdersView
                 orders={visibleBoardOrders}
                 chefsById={chefsById}
+                hasChefs={chefs.length > 0}
                 now={now}
                 hasSearch={hasActiveFilters}
                 onResetSearch={clearAllFilters}
                 onEditOrder={openEditModal}
                 onDeleteOrder={setOrderToDelete}
+                onAddOrder={() => openCreateModal('todo')}
+                onAddChef={openCreateChefModal}
+                onLoadSampleData={handleRequestLoadSample}
               />
             </div>
           )}

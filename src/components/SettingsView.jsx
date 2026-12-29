@@ -1,13 +1,24 @@
 import { useMemo } from 'react';
 import {
+  CheckCircle2,
   Database,
+  MapPin,
   Plus,
   RotateCcw,
   Settings2,
   ShieldCheck,
   Trash2,
+  Users,
 } from 'lucide-react';
 import CustomSelect from './CustomSelect';
+
+const FEATURES = [
+  'Order CRUD & Validation',
+  'Drag & Drop (dnd-kit)',
+  'LocalStorage & Tab Sync',
+  'Outdoor Rain Warnings',
+  'Turn Chat Into Orders',
+];
 
 export default function SettingsView({
   chefs,
@@ -23,6 +34,8 @@ export default function SettingsView({
     [chefs]
   );
 
+  const isEmpty = orderCount === 0 && chefs.length === 0;
+
   return (
     <section aria-label="Application settings">
       <div className="section-header">
@@ -35,7 +48,7 @@ export default function SettingsView({
       </div>
 
       <div className="settings-grid">
-        <div className="panel-card">
+        <div className="panel-card settings-card accent-orange">
           <div className="panel-header">
             <div className="panel-title-wrap">
               <div className="panel-icon" aria-hidden="true">
@@ -48,11 +61,11 @@ export default function SettingsView({
             </div>
           </div>
 
-          <div>
+          <div className="settings-rows">
             <div className="setting-row">
               <div>
-                <div style={{ fontWeight: 600, fontSize: 13 }}>Active Chef</div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                <div className="setting-row-title">Active Chef</div>
+                <div className="setting-row-desc">
                   Used for &ldquo;My Orders&rdquo; and header greeting
                 </div>
               </div>
@@ -76,10 +89,36 @@ export default function SettingsView({
                 </button>
               )}
             </div>
+
+            <div className="setting-row">
+              <div>
+                <div className="setting-row-title">Team Roster</div>
+                <div className="setting-row-desc">
+                  Available chefs for order assignment
+                </div>
+              </div>
+              <span className="phase-badge tabular-nums">
+                <Users size={11} aria-hidden="true" />
+                {chefs.length} {chefs.length === 1 ? 'chef' : 'chefs'}
+              </span>
+            </div>
+
+            <div className="setting-row">
+              <div>
+                <div className="setting-row-title">Weather Location</div>
+                <div className="setting-row-desc">
+                  Open-Meteo outdoor event checks
+                </div>
+              </div>
+              <span className="phase-badge">
+                <MapPin size={11} aria-hidden="true" />
+                VIT Vellore
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="panel-card">
+        <div className="panel-card settings-card accent-info">
           <div className="panel-header">
             <div className="panel-title-wrap">
               <div className="panel-icon info" aria-hidden="true">
@@ -97,26 +136,19 @@ export default function SettingsView({
             </span>
           </div>
 
-          <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-            Orders, chef profiles, and preferences are saved locally using{' '}
-            <code style={{ color: 'var(--accent-gold)' }}>LocalStorage</code>. Data
-            persists across page refreshes and syncs across tabs in this browser,
-            and does not sync across separate devices or users.
-          </p>
+          <div className="settings-storage-box">
+            <p className="settings-storage-text">
+              Orders, chef profiles, and preferences are saved locally using{' '}
+              <code className="settings-code">LocalStorage</code>. Data persists
+              across refreshes and syncs across tabs in this browser, and does not
+              sync across separate devices or users.
+            </p>
+          </div>
 
-          <div
-            style={{
-              marginTop: 'auto',
-              paddingTop: 6,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              flexWrap: 'wrap',
-            }}
-          >
+          <div className="settings-action-row">
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-secondary settings-action-btn"
               onClick={onLoadSampleData}
             >
               <RotateCcw size={14} aria-hidden="true" />
@@ -124,15 +156,12 @@ export default function SettingsView({
             </button>
             <button
               type="button"
-              className="btn-danger"
+              className="btn-danger settings-action-btn"
               onClick={onClearAllData}
-              disabled={orderCount === 0 && chefs.length === 0}
+              disabled={isEmpty}
               style={{
-                opacity: orderCount === 0 && chefs.length === 0 ? 0.45 : 1,
-                cursor:
-                  orderCount === 0 && chefs.length === 0
-                    ? 'not-allowed'
-                    : 'pointer',
+                opacity: isEmpty ? 0.45 : 1,
+                cursor: isEmpty ? 'not-allowed' : 'pointer',
               }}
             >
               <Trash2 size={14} aria-hidden="true" />
@@ -141,7 +170,7 @@ export default function SettingsView({
           </div>
         </div>
 
-        <div className="panel-card">
+        <div className="panel-card settings-card accent-gold">
           <div className="panel-header">
             <div className="panel-title-wrap">
               <div className="panel-icon gold" aria-hidden="true">
@@ -152,33 +181,19 @@ export default function SettingsView({
                 <p className="panel-subtitle">Enabled workspace features</p>
               </div>
             </div>
+            <span className="phase-badge tabular-nums">{FEATURES.length} active</span>
           </div>
 
-          <div>
-            <div className="setting-row">
-              <span style={{ fontSize: 13 }}>Order CRUD &amp; Validation</span>
-              <span className="phase-badge" style={{ color: 'var(--status-success)' }}>
-                Done
-              </span>
-            </div>
-            <div className="setting-row">
-              <span style={{ fontSize: 13 }}>Drag &amp; Drop (dnd-kit)</span>
-              <span className="phase-badge" style={{ color: 'var(--status-success)' }}>
-                Done
-              </span>
-            </div>
-            <div className="setting-row">
-              <span style={{ fontSize: 13 }}>LocalStorage Persistence</span>
-              <span className="phase-badge" style={{ color: 'var(--status-success)' }}>
-                Done
-              </span>
-            </div>
-            <div className="setting-row">
-              <span style={{ fontSize: 13 }}>Outdoor Rain Warnings</span>
-              <span className="phase-badge" style={{ color: 'var(--status-success)' }}>
-                Done
-              </span>
-            </div>
+          <div className="settings-rows">
+            {FEATURES.map((label) => (
+              <div key={label} className="setting-row">
+                <span className="setting-feature-name">{label}</span>
+                <span className="done-pill">
+                  <CheckCircle2 size={11} aria-hidden="true" />
+                  <span>Done</span>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

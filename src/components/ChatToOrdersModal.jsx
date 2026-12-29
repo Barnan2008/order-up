@@ -198,17 +198,17 @@ export default function ChatToOrdersModal({
       }}
     >
       <div className="modal-panel modal-panel-lg" ref={modalRef}>
-        <div className="modal-header">
+        <div className="modal-header chat-modal-header">
           <div className="modal-title-wrap">
-            <span className="panel-icon gold" aria-hidden="true">
-              <MessageSquarePlus size={18} />
+            <span className="chat-modal-icon" aria-hidden="true">
+              <MessageSquarePlus size={19} strokeWidth={2.1} />
             </span>
             <div>
               <h2 id="chat-orders-title" className="modal-title">
                 Turn Chat Into Orders
               </h2>
               <p className="modal-subtitle">
-                Rule-based parser for WhatsApp &amp; Discord messages. Unknown fields stay blank for you to review.
+                Paste WhatsApp or Discord messages &mdash; unknown fields stay blank for you to review.
               </p>
             </div>
           </div>
@@ -225,42 +225,50 @@ export default function ChatToOrdersModal({
         </div>
 
         <div className="modal-form">
-          <div className="form-field">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div className="chat-input-card">
+            <div className="chat-input-header">
               <label htmlFor="chat-paste-input" className="form-label">
                 Paste group chat messages
               </label>
               <button
                 type="button"
-                className="empty-column-cta"
-                style={{ marginTop: 0 }}
+                className="chat-example-btn"
                 onClick={handleTryExample}
               >
-                Try an example
+                <Sparkles size={12} aria-hidden="true" />
+                <span>Try an example</span>
               </button>
             </div>
 
             <textarea
               ref={textareaRef}
               id="chat-paste-input"
-              className="form-control form-textarea"
-              rows={4}
+              className="form-control chat-textarea"
+              rows={5}
               placeholder="Paste your group chat here, one message per line"
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
             />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
+
+            <div className="chat-hint-chips" aria-label="Supported formats">
+              <span className="chat-hint-chip">WhatsApp / Discord</span>
+              <span className="chat-hint-chip">today / tomorrow</span>
+              <span className="chat-hint-chip">kal tak / aaj tak</span>
+              <span className="chat-hint-chip">by Friday</span>
+              <span className="chat-hint-chip">@Chef</span>
+            </div>
+
+            <div className="chat-parse-row">
               <span className="outdoor-helper-text">
                 {isParseDisabled
                   ? 'Paste at least one message above to enable parsing.'
-                  : 'Extraction is rule-based (no AI API) and may need manual edits.'}
+                  : 'Rule-based parser (no AI API) — review suggestions before adding.'}
               </span>
               <button
                 type="button"
-                className="btn-secondary"
+                className={`chat-parse-btn ${isParseDisabled ? 'is-disabled' : ''}`}
                 onClick={handleParse}
                 disabled={isParseDisabled}
-                style={{ opacity: isParseDisabled ? 0.5 : 1 }}
               >
                 <Sparkles size={14} aria-hidden="true" />
                 <span>Parse Messages</span>
@@ -442,7 +450,7 @@ export default function ChatToOrdersModal({
             </div>
           )}
 
-          <div className="modal-actions">
+          <div className="modal-actions chat-modal-footer">
             <button type="button" className="btn-secondary" onClick={onClose}>
               Cancel
             </button>
