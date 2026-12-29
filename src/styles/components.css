@@ -59,10 +59,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -1350,6 +1352,21 @@
 
 .settings-action-btn {
   flex: 1 1 140px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .settings-action-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .settings-action-btn {
+    flex: 1 1 auto;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .setting-select {
