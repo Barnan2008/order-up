@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -52,8 +52,28 @@ const TICKETS = [
 export default function WelcomeScreen({ onEnter }) {
   const containerRef = useRef(null);
   const ctaRef = useRef(null);
+  const exitTimerRef = useRef(null);
+  const [isExiting, setIsExiting] = useState(false);
 
   useFocusTrap(containerRef, true);
+
+  const handleExit = useCallback(() => {
+    if (exitTimerRef.current !== null) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      onEnter();
+      return;
+    }
+
+    setIsExiting(true);
+    exitTimerRef.current = window.setTimeout(() => {
+      onEnter();
+    }, 620);
+  }, [onEnter]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -62,20 +82,23 @@ export default function WelcomeScreen({ onEnter }) {
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        onEnter();
+        handleExit();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       window.clearTimeout(timer);
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+      }
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onEnter]);
+  }, [handleExit]);
 
   return (
     <div
-      className="welcome-overlay"
+      className={`welcome-overlay ${isExiting ? 'is-exiting' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-heading"
@@ -250,7 +273,7 @@ export default function WelcomeScreen({ onEnter }) {
               ref={ctaRef}
               type="button"
               className="btn-primary welcome-cta"
-              onClick={onEnter}
+              onClick={handleExit}
             >
               <Flame size={18} className="welcome-cta-flame" aria-hidden="true" />
               <span>Let&apos;s dive into the kitchen dashboard</span>
